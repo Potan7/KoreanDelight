@@ -1,0 +1,24 @@
+{
+  "type": "farmersdelight:cooking",
+  "cookingtime": 200,
+  "experience": 1.0,
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "tag": "c:foods/raw_pork"
+    },
+    {
+      "item": "farmersdelight:cooked_rice"
+    },
+    {
+      "item": "koreandelight:green_onion"
+    },
+    {
+      "item": "koreandelight:minced_garlic"
+    }
+  ],
+  "result": {
+    "id": "koreandelight:pork_gukbap",
+    "count": 1
+  }
+}

@@ -110,5 +110,7 @@
   "message.koreandelight.ssam.fold": "Shift + right-click to fold the wrap",
   "message.koreandelight.bowl.used": "Partially used dishes cannot be picked up.",
   "block.koreandelight.mortar": "Mortar",
-  "jei.koreandelight.category.mortar": "Mortar Grinding"
+  "jei.koreandelight.category.mortar": "Mortar Grinding",
+  "item.koreandelight.meat_ssam": "Meat Ssam",
+  "item.koreandelight.lettuce_geotjeori": "Lettuce Geotjeori"
 }

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "koreandelight:lettuce"
+    },
+    {
+      "item": "koreandelight:red_pepper_powder"
+    },
+    {
+      "item": "koreandelight:minced_garlic"
+    },
+    {
+      "item": "koreandelight:soy_sauce_bottle"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "koreandelight:lettuce_geotjeori"
+  }
+}

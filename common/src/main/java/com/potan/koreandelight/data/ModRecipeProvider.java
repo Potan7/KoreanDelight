@@ -31,6 +31,10 @@ public class ModRecipeProvider extends RecipeProvider {
             Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath("c", "foods/dough/wheat")
     );
+    private static final TagKey<Item> COOKED_MEATS = TagKey.create(
+            Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(Koreandelight.MODID, "cooked_meats")
+    );
 
     public ModRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
         super(output, registries);
@@ -162,6 +166,33 @@ public class ModRecipeProvider extends RecipeProvider {
         cookFood(output, ModFoodItems.BEAN.get(), ModItems.BOILED_BEANS.get(), "bean", "boiled_beans");
 
         cookFood(output, ModItems.RAW_KIMCHI_JEON.get(), ModFoodItems.KIMCHI_JEON.get(), "raw_kimchi_jeon", "kimchi_jeon");
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModFoodItems.MEAT_SSAM.get())
+                .requires(COOKED_MEATS)
+                .requires(ModFoodItems.SSAMJANG.get())
+                .requires(ModItems.GARLIC.get())
+                .requires(ModFoodItems.LETTUCE.get())
+                .unlockedBy("has_lettuce", has(ModFoodItems.LETTUCE.get()))
+                .save(output, modRecipe("meat_ssam"));
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModFoodItems.LETTUCE_GEOTJEORI.get())
+                .requires(ModFoodItems.LETTUCE.get())
+                .requires(ModItems.RED_PEPPER_POWDER.get())
+                .requires(ModItems.MINCED_GARLIC.get())
+                .requires(ModItems.SOY_SAUCE_BOTTLE.get())
+                .unlockedBy("has_lettuce", has(ModFoodItems.LETTUCE.get()))
+                .save(output, modRecipe("lettuce_geotjeori"));
+
+        Item friedEgg = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("farmersdelight", "fried_egg"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModFoodItems.BIBIMBAP.get())
+                .requires(cookedRice)
+                .requires(friedEgg)
+                .requires(Items.CARROT)
+                .requires(ModFoodItems.LETTUCE.get())
+                .requires(ModItems.GOCHUJANG.get())
+                .requires(ModItems.SOY_SAUCE_BOTTLE.get())
+                .unlockedBy("has_gochujang", has(ModItems.GOCHUJANG.get()))
+                .save(output, modRecipe("bibimbap"));
     }
 
     private static void cookFood(RecipeOutput output, Item raw, Item cooked, String rawName, String cookedName) {

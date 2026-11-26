@@ -110,5 +110,7 @@
   "message.koreandelight.ssam.fold": "Shift + 우클릭으로 쌈 완성",
   "message.koreandelight.bowl.used": "한 번 사용한 음식은 회수할 수 없습니다.",
   "block.koreandelight.mortar": "절구",
-  "jei.koreandelight.category.mortar": "절구 가공"
+  "jei.koreandelight.category.mortar": "절구 가공",
+  "item.koreandelight.meat_ssam": "고기쌈",
+  "item.koreandelight.lettuce_geotjeori": "상추 겉절이"
 }

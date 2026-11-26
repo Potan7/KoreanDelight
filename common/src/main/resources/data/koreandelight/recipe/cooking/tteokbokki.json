@@ -1,0 +1,27 @@
+{
+  "type": "farmersdelight:cooking",
+  "cookingtime": 200,
+  "experience": 1.0,
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "koreandelight:tteok"
+    },
+    {
+      "item": "koreandelight:green_onion"
+    },
+    {
+      "item": "farmersdelight:cabbage"
+    },
+    {
+      "item": "koreandelight:gochujang"
+    },
+    {
+      "item": "koreandelight:soy_sauce_bottle"
+    }
+  ],
+  "result": {
+    "id": "koreandelight:tteokbokki",
+    "count": 1
+  }
+}

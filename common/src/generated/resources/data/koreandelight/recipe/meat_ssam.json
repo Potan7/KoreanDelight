@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "koreandelight:cooked_meats"
+    },
+    {
+      "item": "koreandelight:ssamjang"
+    },
+    {
+      "item": "koreandelight:garlic"
+    },
+    {
+      "item": "koreandelight:lettuce"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "koreandelight:meat_ssam"
+  }
+}

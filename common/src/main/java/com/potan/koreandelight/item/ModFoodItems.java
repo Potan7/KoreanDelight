@@ -93,6 +93,8 @@ public class ModFoodItems {
     public static final Supplier<Item> PORK_GUKBAP = food("pork_gukbap", ModFoodProperties.PORK_GUKBAP);
     public static final Supplier<Item> DOENJANG_JJIGAE = food("doenjang_jjigae", ModFoodProperties.DOENJANG_JJIGAE);
     public static final Supplier<Item> SIKHYE = food("sikhye", ModFoodProperties.SIKHYE);
+    public static final Supplier<Item> MEAT_SSAM = food("meat_ssam", ModFoodProperties.MEAT_SSAM);
+    public static final Supplier<Item> LETTUCE_GEOTJEORI = food("lettuce_geotjeori", ModFoodProperties.LETTUCE_GEOTJEORI);
 
     public static final Supplier<Item> RADISH = food("radish", ModFoodProperties.RADISH);
     public static final Supplier<Item> GRILLED_KIMCHI = food("grilled_kimchi", ModFoodProperties.GRILLED_KIMCHI);

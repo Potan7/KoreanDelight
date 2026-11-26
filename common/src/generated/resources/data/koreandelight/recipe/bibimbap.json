@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "farmersdelight:cooked_rice"
+    },
+    {
+      "item": "farmersdelight:fried_egg"
+    },
+    {
+      "item": "minecraft:carrot"
+    },
+    {
+      "item": "koreandelight:lettuce"
+    },
+    {
+      "item": "koreandelight:gochujang"
+    },
+    {
+      "item": "koreandelight:soy_sauce_bottle"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "koreandelight:bibimbap"
+  }
+}

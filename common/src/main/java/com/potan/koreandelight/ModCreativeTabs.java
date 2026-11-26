@@ -70,6 +70,8 @@ public class ModCreativeTabs {
                         output.accept(ModFoodItems.PORK_GUKBAP.get());
                         output.accept(ModFoodItems.DOENJANG_JJIGAE.get());
                         output.accept(ModFoodItems.SIKHYE.get());
+                        output.accept(ModFoodItems.MEAT_SSAM.get());
+                        output.accept(ModFoodItems.LETTUCE_GEOTJEORI.get());
                         output.accept(ModFoodItems.RADISH.get());
                         output.accept(ModFoodItems.GRILLED_KIMCHI.get());
                         output.accept(ModFoodItems.GRILLED_GARLIC.get());

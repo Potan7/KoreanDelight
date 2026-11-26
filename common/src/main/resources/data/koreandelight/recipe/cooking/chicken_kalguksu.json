@@ -1,0 +1,30 @@
+{
+  "type": "farmersdelight:cooking",
+  "cookingtime": 200,
+  "experience": 1.0,
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "farmersdelight:raw_pasta"
+    },
+    {
+      "tag": "c:foods/raw_chicken"
+    },
+    {
+      "item": "koreandelight:green_onion"
+    },
+    {
+      "item": "koreandelight:minced_garlic"
+    },
+    {
+      "item": "koreandelight:red_pepper"
+    },
+    {
+      "item": "koreandelight:soy_sauce_bottle"
+    }
+  ],
+  "result": {
+    "id": "koreandelight:chicken_kalguksu",
+    "count": 1
+  }
+}

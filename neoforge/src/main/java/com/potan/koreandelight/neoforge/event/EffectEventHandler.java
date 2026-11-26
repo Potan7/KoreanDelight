@@ -40,7 +40,8 @@ public class EffectEventHandler {
     public static void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
 
-        if ((stack.is(ModFoodItems.COOKED_RICE_BOWL.get()) || stack.is(ModFoodItems.SSAM.get()))
+        if (stack.getItemHolder().unwrapKey().map(key -> key.location().getNamespace().equals(Koreandelight.MODID)).orElse(false)
+                && stack.has(DataComponents.FOOD)
                 && Configuration.FOOD_EFFECT_TOOLTIP.get()) {
             TextUtils.addFoodEffectTooltip(stack, event.getToolTip()::add, 1.0F, event.getContext().tickRate());
         }

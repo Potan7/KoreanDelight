@@ -5,15 +5,23 @@ import com.potan.koreandelight.data.ModRecipeProvider;
 import com.potan.koreandelight.item.ModFoodItems;
 import com.potan.koreandelight.item.ModItems;
 import com.potan.koreandelight.platform.Services;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
+import vectorwing.farmersdelight.common.registry.ModEffects;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 @Mod(Koreandelight.MODID)
 public class KoreandelightNeoForge {
@@ -39,6 +47,40 @@ public class KoreandelightNeoForge {
         FoodProperties bowlRice = new FoodProperties(rice.nutrition(), rice.saturation(), rice.canAlwaysEat(),
                 rice.eatSeconds(), Optional.of(new ItemStack(ModItems.RICE_BOWL.get())), rice.effects());
         event.modify(ModFoodItems.COOKED_RICE_BOWL.get(), components -> components.set(DataComponents.FOOD, bowlRice));
+
+        // 완성된 요리에 Farmer's Delight 배부름(Nourishment) 및 편안함(Comfort) 버프 부여
+        addFoodEffect(event, ModFoodItems.KIMCHI_JEON, ModEffects.NOURISHMENT, 3600);
+        addFoodEffect(event, ModFoodItems.STEAMED_EGG, ModEffects.NOURISHMENT, 3600);
+        addFoodEffect(event, ModFoodItems.MEAT_SSAM, ModEffects.NOURISHMENT, 3600);
+        addFoodEffect(event, ModFoodItems.TTEOKBOKKI, ModEffects.NOURISHMENT, 4800);
+        addFoodEffect(event, ModFoodItems.BIBIMBAP, ModEffects.NOURISHMENT, 6000);
+        addFoodEffect(event, ModFoodItems.JEYUK_BOKKEUM, ModEffects.NOURISHMENT, 6000);
+        addFoodEffect(event, ModFoodItems.CHICKEN_KALGUKSU, ModEffects.NOURISHMENT, 6000);
+        addFoodEffect(event, ModFoodItems.CHICKEN_KALGUKSU, ModEffects.COMFORT, 6000);
+        addFoodEffect(event, ModFoodItems.PORK_GUKBAP, ModEffects.NOURISHMENT, 6000);
+        addFoodEffect(event, ModFoodItems.PORK_GUKBAP, ModEffects.COMFORT, 6000);
+        addFoodEffect(event, ModFoodItems.DOENJANG_JJIGAE, ModEffects.NOURISHMENT, 6000);
+        addFoodEffect(event, ModFoodItems.DOENJANG_JJIGAE, ModEffects.COMFORT, 6000);
+    }
+
+    private static void addFoodEffect(ModifyDefaultComponentsEvent event, Supplier<Item> itemSupplier,
+                                      Holder<MobEffect> effect, int durationTicks) {
+        Item item = itemSupplier.get();
+        FoodProperties base = item.components().get(DataComponents.FOOD);
+        if (base == null) {
+            return;
+        }
+        List<FoodProperties.PossibleEffect> effects = new ArrayList<>(base.effects());
+        effects.add(new FoodProperties.PossibleEffect(() -> new MobEffectInstance(effect, durationTicks, 0), 1.0F));
+        FoodProperties updated = new FoodProperties(
+                base.nutrition(),
+                base.saturation(),
+                base.canAlwaysEat(),
+                base.eatSeconds(),
+                base.usingConvertsTo(),
+                List.copyOf(effects)
+        );
+        event.modify(item, components -> components.set(DataComponents.FOOD, updated));
     }
 
     private static void gatherData(GatherDataEvent event) {
