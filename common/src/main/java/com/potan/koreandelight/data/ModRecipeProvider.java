@@ -35,6 +35,10 @@ public class ModRecipeProvider extends RecipeProvider {
             Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(Koreandelight.MODID, "cooked_meats")
     );
+    private static final TagKey<Item> COOKED_RICE = TagKey.create(
+            Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(Koreandelight.MODID, "cooked_rice")
+    );
 
     public ModRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
         super(output, registries);
@@ -101,10 +105,17 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_doenjang_block", has(ModFoodItems.DOENJANG_BLOCK_ITEM.get()))
                 .save(output, modRecipe("doenjang_from_block"));
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.MEJU_BLOCK_ITEM.get())
-                .pattern("BB").pattern("BB").define('B', ModFoodItems.BEAN.get())
-                .unlockedBy("has_bean", has(ModFoodItems.BEAN.get()))
-                .save(output, modRecipe("meju_block"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.SOY_SAUCE_BOTTLE.get(), 4)
+                .requires(ModItems.SOY_SAUCE_BUCKET.get())
+                .requires(Items.GLASS_BOTTLE, 4)
+                .unlockedBy("has_soy_sauce_bucket", has(ModItems.SOY_SAUCE_BUCKET.get()))
+                .save(output, modRecipe("soy_sauce_bottle_from_bucket"));
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.FISH_SAUCE_BOTTLE.get(), 4)
+                .requires(ModItems.FISH_SAUCE_BUCKET.get())
+                .requires(Items.GLASS_BOTTLE, 4)
+                .unlockedBy("has_fish_sauce_bucket", has(ModItems.FISH_SAUCE_BUCKET.get()))
+                .save(output, modRecipe("fish_sauce_bottle_from_bucket"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.MORTAR.get())
                 .pattern("S S").pattern("SSS").define('S', Items.STONE)
@@ -132,11 +143,6 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(output, modRecipe("rice_bowl"));
 
         Item cookedRice = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("farmersdelight", "cooked_rice"));
-        // Keep the onggi chain obtainable before dedicated grinding and grain crops arrive.
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.MEJU_POWDER.get(), 4)
-                .requires(ModItems.FERMENTED_MEJU.get())
-                .unlockedBy("has_fermented_meju", has(ModItems.FERMENTED_MEJU.get()))
-                .save(output, modRecipe("meju_powder"));
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModFoodItems.COOKED_RICE_BOWL.get())
                 .requires(ModItems.RICE_BOWL.get())
                 .requires(cookedRice)
@@ -185,7 +191,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
         Item friedEgg = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("farmersdelight", "fried_egg"));
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModFoodItems.BIBIMBAP.get())
-                .requires(cookedRice)
+                .requires(COOKED_RICE)
                 .requires(friedEgg)
                 .requires(Items.CARROT)
                 .requires(ModFoodItems.LETTUCE.get())

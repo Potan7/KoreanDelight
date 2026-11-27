@@ -10,7 +10,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -18,6 +20,10 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class MortarBlockEntity extends BlockEntity {
     private static final ResourceLocation COOKED_RICE_ID = ResourceLocation.fromNamespaceAndPath("farmersdelight", "cooked_rice");
+    public static final TagKey<Item> COOKED_RICE_TAG = TagKey.create(
+            net.minecraft.core.registries.Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath("koreandelight", "cooked_rice")
+    );
     private final NonNullList<ItemStack> items = NonNullList.withSize(1, ItemStack.EMPTY);
     private int progress;
     private boolean finished;
@@ -33,21 +39,26 @@ public class MortarBlockEntity extends BlockEntity {
         if (input.is(ModFoodItems.RED_PEPPER.get())) return new ItemStack(ModItems.RED_PEPPER_POWDER.get(), count / 2 * 3);
         if (input.is(Items.SUGAR_CANE)) return new ItemStack(Items.SUGAR, count / 2 * 3);
         if (input.is(ModItems.BOILED_BEANS.get())) return new ItemStack(ModItems.MEJU_LUMP.get(), count);
+        if (input.is(ModFoodItems.DOENJANG_BLOCK_ITEM.get())) return new ItemStack(ModFoodItems.DOENJANG.get(), count * 6);
         if (isCookedRice(input)) return new ItemStack(ModItems.TTEOK.get(), count);
         return ItemStack.EMPTY;
     }
     private static boolean isCookedRice(ItemStack input) {
-        return input.is(ModFoodItems.COOKED_RICE_BOWL.get())
+        return input.is(COOKED_RICE_TAG)
+                || input.is(ModFoodItems.COOKED_RICE_BOWL.get())
                 || BuiltInRegistries.ITEM.getKey(input.getItem()).equals(COOKED_RICE_ID);
     }
     private static boolean bonus(ItemStack stack) {
         return stack.is(ModItems.GARLIC.get()) || stack.is(ModFoodItems.RED_PEPPER.get()) || stack.is(Items.SUGAR_CANE);
     }
+    private static int maxInput(ItemStack stack) {
+        return stack.is(ModFoodItems.DOENJANG_BLOCK_ITEM.get()) ? 10 : 16;
+    }
     public int insert(ItemStack held) {
         ItemStack current = getStack();
         if (finished || (!current.isEmpty() && !ItemStack.isSameItemSameComponents(current, held))) return 0;
         if (result(held.copyWithCount(2)).isEmpty()) return 0;
-        int count = Math.min(16 - current.getCount(), held.getCount());
+        int count = Math.min(maxInput(held) - current.getCount(), held.getCount());
         if (count <= 0) return 0;
         if (current.isEmpty()) items.set(0, held.copyWithCount(count)); else current.grow(count);
         progress = 0; sync(); return count;

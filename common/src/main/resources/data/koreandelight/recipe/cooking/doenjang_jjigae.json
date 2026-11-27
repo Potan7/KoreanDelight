@@ -1,0 +1,34 @@
+{
+  "type": "farmersdelight:cooking",
+  "cookingtime": 200,
+  "experience": 1.0,
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "koreandelight:doenjang"
+    },
+    {
+      "tag": "c:foods/raw_pork"
+    },
+    {
+      "item": "minecraft:potato"
+    },
+    {
+      "item": "farmersdelight:onion"
+    },
+    {
+      "item": "koreandelight:green_onion"
+    },
+    {
+      "item": "koreandelight:minced_garlic"
+    }
+  ],
+  "container": {
+    "count": 1,
+    "id": "koreandelight:rice_bowl"
+  },
+  "result": {
+    "id": "koreandelight:doenjang_jjigae",
+    "count": 1
+  }
+}

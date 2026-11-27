@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "farmersdelight:cooked_rice"
+      "tag": "koreandelight:cooked_rice"
     },
     {
       "item": "farmersdelight:fried_egg"

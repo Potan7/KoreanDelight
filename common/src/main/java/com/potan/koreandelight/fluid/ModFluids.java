@@ -21,6 +21,15 @@ public class ModFluids {
             SoySauceFluid.Flowing::new
     );
 
+    // 액젓 액체 (공통 인터페이스)
+    public static final Supplier<FlowingFluid> SOURCE_FISH_SAUCE = FLUIDS.register("fish_sauce_fluid",
+            FishSauceFluid.Source::new
+    );
+
+    public static final Supplier<FlowingFluid> FLOWING_FISH_SAUCE = FLUIDS.register("flowing_fish_sauce_fluid",
+            FishSauceFluid.Flowing::new
+    );
+
     public static void init() {
         // 클래스 로딩을 위해 호출됩니다.
     }

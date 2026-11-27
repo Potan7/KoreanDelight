@@ -32,17 +32,17 @@ public class KimjangCategory implements IRecipeCategory<KimjangCategory.Recipe> 
 
     @Override public RecipeType<Recipe> getRecipeType() { return TYPE; }
     @Override public Component getTitle() { return ModBlocks.KIMJANG_BASIN.get().getName(); }
-    @Override public int getWidth() { return 160; }
+    @Override public int getWidth() { return 176; }
     @Override public int getHeight() { return 43; }
     @Override public IDrawable getIcon() { return icon; }
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, Recipe recipe, IFocusGroup focuses) {
         for (int i = 0; i < recipe.inputs().size(); i++) {
-            builder.addSlot(RecipeIngredientRole.INPUT, 8 + i * 18, 22).addItemStack(recipe.inputs().get(i));
+            builder.addSlot(RecipeIngredientRole.INPUT, 6 + i * 18, 22).addItemStack(recipe.inputs().get(i));
         }
         for (int i = 0; i < recipe.outputs().size(); i++) {
-            builder.addSlot(RecipeIngredientRole.OUTPUT, 132 + i * 18, 22).addItemStack(recipe.outputs().get(i));
+            builder.addSlot(RecipeIngredientRole.OUTPUT, 148 + i * 18, 22).addItemStack(recipe.outputs().get(i));
         }
     }
 
@@ -50,12 +50,12 @@ public class KimjangCategory implements IRecipeCategory<KimjangCategory.Recipe> 
     public void draw(Recipe recipe, IRecipeSlotsView slots, GuiGraphics graphics, double mouseX, double mouseY) {
         graphics.drawCenteredString(Minecraft.getInstance().font, recipe.instruction(), getWidth() / 2, 5, 0xFFFFFF);
         for (int i = 0; i < recipe.inputs().size(); i++) {
-            slot.draw(graphics, 7 + i * 18, 21);
+            slot.draw(graphics, 5 + i * 18, 21);
         }
         for (int i = 0; i < recipe.outputs().size(); i++) {
-            slot.draw(graphics, 131 + i * 18, 21);
+            slot.draw(graphics, 147 + i * 18, 21);
         }
-        arrow.draw(graphics, 104, 22);
+        arrow.draw(graphics, 120, 22);
     }
 
     public record Recipe(Component instruction, List<ItemStack> inputs, List<ItemStack> outputs) {}

@@ -24,7 +24,8 @@
     }
   ],
   "container": {
-    "item": "koreandelight:rice_bowl"
+    "count": 1,
+    "id": "koreandelight:rice_bowl"
   },
   "result": {
     "id": "koreandelight:chicken_kalguksu",

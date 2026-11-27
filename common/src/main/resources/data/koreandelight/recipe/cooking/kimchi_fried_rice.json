@@ -5,7 +5,7 @@
   "recipe_book_tab": "meals",
   "ingredients": [
     {
-      "item": "farmersdelight:cooked_rice"
+      "tag": "koreandelight:cooked_rice"
     },
     {
       "tag": "koreandelight:kimchi"
@@ -18,7 +18,8 @@
     }
   ],
   "container": {
-    "item": "koreandelight:rice_bowl"
+    "count": 1,
+    "id": "koreandelight:rice_bowl"
   },
   "result": {
     "id": "koreandelight:kimchi_fried_rice",

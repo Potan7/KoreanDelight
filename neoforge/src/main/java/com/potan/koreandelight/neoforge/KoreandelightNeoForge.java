@@ -62,8 +62,8 @@ public class KoreandelightNeoForge {
         addFoodEffect(event, ModFoodItems.CHICKEN_KALGUKSU, ModEffects.COMFORT, 6000);
         addFoodEffect(event, ModFoodItems.PORK_GUKBAP, ModEffects.NOURISHMENT, 6000);
         addFoodEffect(event, ModFoodItems.PORK_GUKBAP, ModEffects.COMFORT, 6000);
-//        addFoodEffect(event, ModFoodItems.DOENJANG_JJIGAE, ModEffects.NOURISHMENT, 6000);
-//        addFoodEffect(event, ModFoodItems.DOENJANG_JJIGAE, ModEffects.COMFORT, 6000);
+        addFoodEffect(event, ModFoodItems.DOENJANG_JJIGAE, ModEffects.NOURISHMENT, 6000);
+        addFoodEffect(event, ModFoodItems.DOENJANG_JJIGAE, ModEffects.COMFORT, 6000);
     }
 
     private static void addFoodEffect(ModifyDefaultComponentsEvent event, Supplier<Item> itemSupplier,

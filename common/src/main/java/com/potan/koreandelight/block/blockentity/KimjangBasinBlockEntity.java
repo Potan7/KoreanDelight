@@ -28,20 +28,23 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class KimjangBasinBlockEntity extends BlockEntity {
-    public static final int BATCH_SIZE = 2;
-    public static final int MAX_BATCHES = 8;
+    public static final int BATCH_SIZE = 4;
+    public static final int MAX_BATCHES = 4;
     public static final int BASE_SEASONING_COUNT = 1;
     public static final int SEASONING_COUNT = 2;
     public static final int MAX_SPICY_LEVEL = 3;
-    public static final int MAX_SPICY_SECONDS = 60;
+    public static final int SPICY_SECONDS_PER_GARLIC_TIER = 30;
+    public static final int MAX_GARLIC_TIERS = 5;
+    public static final int MAX_SPICY_SECONDS = SPICY_SECONDS_PER_GARLIC_TIER * MAX_GARLIC_TIERS;
     public static final int MIXES = 3;
     private static final int CABBAGE = 0;
     private static final int GREEN_ONION = 1;
     private static final int PEPPER = 2;
     private static final int GARLIC = 3;
     private static final int SUGAR = 4;
+    private static final int FISH_SAUCE = 5;
 
-    private final NonNullList<ItemStack> items = NonNullList.withSize(5, ItemStack.EMPTY);
+    private final NonNullList<ItemStack> items = NonNullList.withSize(6, ItemStack.EMPTY);
     private int mixes;
 
     public KimjangBasinBlockEntity(BlockPos pos, BlockState state) {
@@ -63,10 +66,12 @@ public class KimjangBasinBlockEntity extends BlockEntity {
             add(player, held, GREEN_ONION, BASE_SEASONING_COUNT * MAX_BATCHES);
         } else if (held.is(Items.SUGAR)) {
             add(player, held, SUGAR, BASE_SEASONING_COUNT * MAX_BATCHES);
+        } else if (held.is(ModItems.FISH_SAUCE_BOTTLE.get())) {
+            add(player, held, FISH_SAUCE, BASE_SEASONING_COUNT * MAX_BATCHES);
         } else if (held.is(ModItems.RED_PEPPER_POWDER.get())) {
             add(player, held, PEPPER, SEASONING_COUNT * MAX_BATCHES * MAX_SPICY_LEVEL);
         } else if (held.is(ModItems.MINCED_GARLIC.get())) {
-            add(player, held, GARLIC, SEASONING_COUNT * MAX_BATCHES * MAX_SPICY_SECONDS / 10);
+            add(player, held, GARLIC, SEASONING_COUNT * MAX_BATCHES * MAX_GARLIC_TIERS);
         }
         showStatus(player);
     }
@@ -101,8 +106,9 @@ public class KimjangBasinBlockEntity extends BlockEntity {
             if (mixes == MIXES) {
                 int outputCount = cabbage().getCount();
                 int batches = outputCount / BATCH_SIZE;
+                int bottlesToReturn = items.get(FISH_SAUCE).getCount();
                 int spicyLevel = Math.min(MAX_SPICY_LEVEL, items.get(PEPPER).getCount() / (SEASONING_COUNT * batches));
-                int duration = Math.min(MAX_SPICY_SECONDS, items.get(GARLIC).getCount() / (SEASONING_COUNT * batches) * 10);
+                int duration = Math.min(MAX_SPICY_SECONDS, items.get(GARLIC).getCount() / (SEASONING_COUNT * batches) * SPICY_SECONDS_PER_GARLIC_TIER);
                 ItemStack result = new ItemStack(ModFoodItems.KIMCHI.get(), outputCount);
                 FoodProperties food = ModFoodProperties.KIMCHI_FOOD;
                 result.set(DataComponents.FOOD, new FoodProperties(food.nutrition(), food.saturation(), food.canAlwaysEat(),
@@ -112,6 +118,12 @@ public class KimjangBasinBlockEntity extends BlockEntity {
                 items.clear();
                 items.set(CABBAGE, result);
                 mixes = 0;
+                if (bottlesToReturn > 0) {
+                    ItemStack bottles = new ItemStack(Items.GLASS_BOTTLE, bottlesToReturn);
+                    if (!player.getInventory().add(bottles)) {
+                        player.drop(bottles, false);
+                    }
+                }
             }
             play(SoundEvents.MUD_STEP);
             sync();
@@ -129,12 +141,13 @@ public class KimjangBasinBlockEntity extends BlockEntity {
         int batches = cabbage().getCount() / BATCH_SIZE;
         return items.get(GREEN_ONION).getCount() == batches * BASE_SEASONING_COUNT
                 && items.get(SUGAR).getCount() == batches * BASE_SEASONING_COUNT
+                && items.get(FISH_SAUCE).getCount() == batches * BASE_SEASONING_COUNT
                 && items.get(PEPPER).getCount() >= batches * SEASONING_COUNT
                 && items.get(PEPPER).getCount() % (batches * SEASONING_COUNT) == 0
                 && items.get(PEPPER).getCount() <= batches * SEASONING_COUNT * MAX_SPICY_LEVEL
                 && items.get(GARLIC).getCount() >= batches * SEASONING_COUNT
                 && items.get(GARLIC).getCount() % (batches * SEASONING_COUNT) == 0
-                && items.get(GARLIC).getCount() <= batches * SEASONING_COUNT * MAX_SPICY_SECONDS / 10;
+                && items.get(GARLIC).getCount() <= batches * SEASONING_COUNT * MAX_GARLIC_TIERS;
     }
 
     public NonNullList<ItemStack> takeContents() {
@@ -155,6 +168,7 @@ public class KimjangBasinBlockEntity extends BlockEntity {
         } else {
             status = Component.translatable(prefix + "ratio", cabbage().getCount(),
                     items.get(GREEN_ONION).getCount(), items.get(SUGAR).getCount(),
+                    items.get(FISH_SAUCE).getCount(),
                     items.get(PEPPER).getCount(), items.get(GARLIC).getCount());
         }
         player.displayClientMessage(status, true);

@@ -58,13 +58,14 @@ public class ClientModEventHandler {
 
     @SubscribeEvent
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
-        event.register(new DynamicFluidContainerModel.Colors(), ModItems.SOY_SAUCE_BUCKET.get());
+        event.register(new DynamicFluidContainerModel.Colors(), ModItems.SOY_SAUCE_BUCKET.get(), ModItems.FISH_SAUCE_BUCKET.get());
         event.register((stack, tintIndex) -> tintIndex == 0 ? 0xFF412010 : -1, ModItems.SOY_SAUCE_BOTTLE.get());
+        event.register((stack, tintIndex) -> tintIndex == 0 ? 0xFF964B18 : -1, ModItems.FISH_SAUCE_BOTTLE.get());
     }
 
     @SubscribeEvent
     public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
-        for (var fluidType : java.util.List.of(ModFluidTypes.SOY_SAUCE_FLUID_TYPE.get())) {
+        for (var fluidType : java.util.List.of(ModFluidTypes.SOY_SAUCE_FLUID_TYPE.get(), ModFluidTypes.FISH_SAUCE_FLUID_TYPE.get())) {
             if (!(fluidType instanceof BaseFluidType baseFluidType)) {
                 continue;
             }

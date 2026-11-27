@@ -24,6 +24,8 @@ public class ModCreativeTabs {
                         // 아이템 및 블록 추가
                         output.accept(ModItems.SOY_SAUCE_BUCKET.get());
                         output.accept(ModItems.SOY_SAUCE_BOTTLE.get());
+                        output.accept(ModItems.FISH_SAUCE_BUCKET.get());
+                        output.accept(ModItems.FISH_SAUCE_BOTTLE.get());
                         output.accept(ModItems.KIMCHI_CABBAGE_SEEDS.get());
                         output.accept(ModItems.RED_PEPPER_SEEDS.get());
                         output.accept(ModItems.GREEN_ONION_SEEDS.get());
@@ -37,7 +39,6 @@ public class ModCreativeTabs {
                         output.accept(ModItems.KIMJANG_BASIN.get());
                         output.accept(ModItems.BOILED_BEANS.get());
                         output.accept(ModItems.MEJU_LUMP.get());
-                        output.accept(ModItems.MEJU_POWDER.get());
 //                        output.accept(ModItems.TOFU.get());
                         output.accept(ModItems.ONGGI_BLOCK_ITEM.get());
                         output.accept(ModItems.MEJU_BLOCK_ITEM.get());
@@ -68,7 +69,7 @@ public class ModCreativeTabs {
                         output.accept(ModFoodItems.TTEOKBOKKI.get());
                         output.accept(ModFoodItems.JEYUK_BOKKEUM.get());
                         output.accept(ModFoodItems.PORK_GUKBAP.get());
-//                        output.accept(ModFoodItems.DOENJANG_JJIGAE.get());
+                        output.accept(ModFoodItems.DOENJANG_JJIGAE.get());
                         output.accept(ModFoodItems.SIKHYE.get());
                         output.accept(ModFoodItems.MEAT_SSAM.get());
                         output.accept(ModFoodItems.LETTUCE_GEOTJEORI.get());

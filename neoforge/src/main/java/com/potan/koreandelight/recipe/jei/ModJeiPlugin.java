@@ -11,6 +11,7 @@ import com.potan.koreandelight.recipe.FermentationRecipe;
 import com.potan.koreandelight.recipe.ModRecipes;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
@@ -77,6 +78,7 @@ public class ModJeiPlugin implements IModPlugin {
                         List.of(new ItemStack(ModFoodItems.KIMCHI_CABBAGE.get(), batch),
                                 new ItemStack(ModFoodItems.GREEN_ONION.get(), baseSeasoning),
                                 new ItemStack(Items.SUGAR, baseSeasoning),
+                                new ItemStack(ModItems.FISH_SAUCE_BOTTLE.get(), baseSeasoning),
                                 new ItemStack(ModItems.RED_PEPPER_POWDER.get(), seasoning),
                                 new ItemStack(ModItems.MINCED_GARLIC.get(), seasoning)),
                         List.of(new ItemStack(ModFoodItems.KIMCHI.get(), batch)))));
@@ -98,6 +100,11 @@ public class ModJeiPlugin implements IModPlugin {
                 })
                 .toList();
         registration.addRecipes(FDRecipeTypes.COOKING, riceBowlRecipes);
+        registration.addIngredientInfo(
+                List.of(new ItemStack(ModItems.MEJU_BLOCK_ITEM.get()), new ItemStack(ModItems.FERMENTED_MEJU.get())),
+                VanillaTypes.ITEM_STACK,
+                Component.translatable("jei.koreandelight.info.meju_fermentation")
+        );
     }
 
     @Override

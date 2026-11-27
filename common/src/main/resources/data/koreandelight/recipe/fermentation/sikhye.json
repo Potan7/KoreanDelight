@@ -1,7 +1,7 @@
 {
   "type": "koreandelight:fermentation",
   "ingredients": [
-    { "item": "farmersdelight:cooked_rice" },
+    { "tag": "koreandelight:cooked_rice" },
     { "item": "minecraft:sugar" },
     { "item": "minecraft:wheat" }
   ],

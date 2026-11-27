@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_bean": {
+    "has_fish_sauce_bucket": {
       "conditions": {
         "items": [
           {
-            "items": "koreandelight:bean"
+            "items": "koreandelight:fish_sauce_bucket"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "koreandelight:meju_block"
+        "recipe": "koreandelight:fish_sauce_bottle_from_bucket"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_bean"
+      "has_fish_sauce_bucket"
     ]
   ],
   "rewards": {
     "recipes": [
-      "koreandelight:meju_block"
+      "koreandelight:fish_sauce_bottle_from_bucket"
     ]
   }
 }

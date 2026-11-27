@@ -96,7 +96,9 @@ public class ModFoodItems {
             () -> new RiceBowlItem(ModBlocks.JEYUK_BOKKEUM.get(), new Item.Properties().stacksTo(16)
                     .food(ModFoodProperties.JEYUK_BOKKEUM)));
     public static final Supplier<Item> PORK_GUKBAP = food("pork_gukbap", ModFoodProperties.PORK_GUKBAP);
-//    public static final Supplier<Item> DOENJANG_JJIGAE = food("doenjang_jjigae", ModFoodProperties.DOENJANG_JJIGAE);
+    public static final Supplier<Item> DOENJANG_JJIGAE = ITEMS.register("doenjang_jjigae",
+            () -> new Item(new Item.Properties().stacksTo(16).craftRemainder(ModItems.RICE_BOWL.get())
+                    .food(ModFoodProperties.servedIn(ModFoodProperties.DOENJANG_JJIGAE, ModItems.RICE_BOWL.get()))));
     public static final Supplier<Item> SIKHYE = food("sikhye", ModFoodProperties.SIKHYE);
     public static final Supplier<Item> MEAT_SSAM = food("meat_ssam", ModFoodProperties.MEAT_SSAM);
     public static final Supplier<Item> LETTUCE_GEOTJEORI = food("lettuce_geotjeori", ModFoodProperties.LETTUCE_GEOTJEORI);

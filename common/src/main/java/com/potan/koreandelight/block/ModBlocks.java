@@ -52,6 +52,15 @@ public class ModBlocks {
             )
     );
 
+    // 액젓 액체 블록
+    public static final Supplier<LiquidBlock> FISH_SAUCE_BLOCK = BLOCKS.register(
+            "fish_sauce_block",
+            () -> new com.potan.koreandelight.block.custom.ModLiquidBlock(
+                    ModFluids.SOURCE_FISH_SAUCE.get(),
+                    BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.WATER).noLootTable()
+            )
+    );
+
     public static final Supplier<Block> MORTAR = BLOCKS.register("mortar",
             () -> new com.potan.koreandelight.block.custom.MortarBlock(BlockBehaviour.Properties.of().noOcclusion().strength(2.0F).sound(SoundType.STONE)));
 

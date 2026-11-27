@@ -33,6 +33,15 @@ public class ModItems {
     public static final Supplier<Item> SOY_SAUCE_BOTTLE = ITEMS.register("soy_sauce_bottle",
             () -> new FluidBottleItem(ModFluids.SOURCE_SOY_SAUCE));
 
+    // 액젓 양동이
+    public static final Supplier<Item> FISH_SAUCE_BUCKET = ITEMS.register(
+            "fish_sauce_bucket",
+            () -> new BucketItem(ModFluids.SOURCE_FISH_SAUCE.get(), new Item.Properties().craftRemainder(net.minecraft.world.item.Items.BUCKET).stacksTo(1))
+    );
+
+    public static final Supplier<Item> FISH_SAUCE_BOTTLE = ITEMS.register("fish_sauce_bottle",
+            () -> new FluidBottleItem(ModFluids.SOURCE_FISH_SAUCE));
+
     // 배추 씨앗
     public static final Supplier<Item> KIMCHI_CABBAGE_SEEDS = ITEMS.register(
             "kimchi_cabbage_seeds",
@@ -71,7 +80,6 @@ public class ModItems {
     // 신규 공정용 재료와 도구. 가공 및 획득 레시피는 각 설비 구현 시 연결합니다.
     public static final Supplier<Item> BOILED_BEANS = ITEMS.register("boiled_beans", () -> new Item(new Item.Properties()));
     public static final Supplier<Item> MEJU_LUMP = ITEMS.register("meju_lump", () -> new Item(new Item.Properties()));
-    public static final Supplier<Item> MEJU_POWDER = ITEMS.register("meju_powder", () -> new Item(new Item.Properties()));
 //    public static final Supplier<Item> TOFU = ITEMS.register("tofu", () -> new Item(new Item.Properties()));
 
     public static final Supplier<Item> MORTAR = ITEMS.register("mortar",

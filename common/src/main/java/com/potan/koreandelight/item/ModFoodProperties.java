@@ -14,31 +14,19 @@ public class ModFoodProperties {
     public static final FoodProperties GARLIC = food(2, 0.2f);
     public static final FoodProperties LETTUCE = food(2, 0.3f);
 //    public static final FoodProperties SSAM = ssam(LETTUCE);
-    public static final FoodProperties SSAMJANG = food(2, 0.3f);
-    public static final FoodProperties KIMCHI_JEON = food(8, 0.7f);
-    public static final FoodProperties BIBIMBAP = food(12, 0.8f);
-    public static final FoodProperties CHICKEN_KALGUKSU = food(14, 0.8f);
-    public static final FoodProperties TTEOKBOKKI = food(12, 0.8f);
-    public static final FoodProperties JEYUK_BOKKEUM = food(14, 0.8f);
+    public static final FoodProperties SSAMJANG = spicyFood(2, 0.3f, 300, 0);
+    public static final FoodProperties KIMCHI_JEON = spicyFood(8, 0.7f, 3000, 0);
+    public static final FoodProperties BIBIMBAP = spicyFood(12, 0.8f, 4200, 0);
+    public static final FoodProperties CHICKEN_KALGUKSU = spicyFood(14, 0.8f, 4200, 0);
+    public static final FoodProperties TTEOKBOKKI = spicyFood(12, 0.8f, 4800, 1);
+    public static final FoodProperties JEYUK_BOKKEUM = spicyFood(14, 0.8f, 6000, 1);
     public static final FoodProperties PORK_GUKBAP = food(14, 0.8f);
-//    public static final FoodProperties DOENJANG_JJIGAE = food(12, 0.8f);
+    public static final FoodProperties DOENJANG_JJIGAE = food(12, 0.8f);
     public static final FoodProperties SIKHYE = food(4, 0.4f);
-    public static final FoodProperties MEAT_SSAM = food(12, 0.8f);
-    public static final FoodProperties LETTUCE_GEOTJEORI = new FoodProperties.Builder()
-            .nutrition(5)
-            .saturationModifier(0.5f)
-            .effect(() -> new MobEffectInstance(ModEffects.SPICY_HOLDER, 100, 0), 1.0f)
-            .build();
-    public static final FoodProperties KIMCHI_JJIGAE = new FoodProperties.Builder()
-            .nutrition(14)
-            .saturationModifier(0.8f)
-            .effect(() -> new MobEffectInstance(ModEffects.SPICY_HOLDER, 200, 0), 1.0f)
-            .build();
-    public static final FoodProperties KIMCHI_FRIED_RICE = new FoodProperties.Builder()
-            .nutrition(12)
-            .saturationModifier(0.8f)
-            .effect(() -> new MobEffectInstance(ModEffects.SPICY_HOLDER, 200, 0), 1.0f)
-            .build();
+    public static final FoodProperties MEAT_SSAM = spicyFood(12, 0.8f, 2400, 0);
+    public static final FoodProperties LETTUCE_GEOTJEORI = spicyFood(5, 0.5f, 900, 0);
+    public static final FoodProperties KIMCHI_JJIGAE = spicyFood(14, 0.8f, 4800, 0);
+    public static final FoodProperties KIMCHI_FRIED_RICE = spicyFood(12, 0.8f, 4800, 0);
 
     // shortcut: 신규 음식 영양치는 임시값이며, 1회분 배분과 중화 효과 구현 시 조정합니다.
 //    public static final FoodProperties RADISH = food(2, 0.3f);
@@ -52,25 +40,13 @@ public class ModFoodProperties {
 //    public static final FoodProperties STEAMED_EGG = food(6, 0.6f);
 
     // 김치: 표준 매콤함 (100% 확률)
-    public static final FoodProperties KIMCHI_FOOD = new FoodProperties.Builder()
-            .nutrition(6)
-            .saturationModifier(0.6f)
-            .effect(() -> new MobEffectInstance(ModEffects.SPICY_HOLDER, 200, 0), 1.0f)
-            .build();
+    public static final FoodProperties KIMCHI_FOOD = spicyFood(6, 0.6f, 600, 0);
 
     // 묵은지: 깊고 강한 매운맛
-    public static final FoodProperties AGED_KIMCHI_FOOD = new FoodProperties.Builder()
-            .nutrition(8)
-            .saturationModifier(0.8f)
-            .effect(() -> new MobEffectInstance(ModEffects.SPICY_HOLDER, 300, 1), 1.0f)
-            .build();
+    public static final FoodProperties AGED_KIMCHI_FOOD = spicyFood(8, 0.8f, 900, 1);
 
     // 고추
-    public static final FoodProperties RED_PEPPER = new FoodProperties.Builder()
-            .nutrition(2)
-            .saturationModifier(0.3f)
-            .effect(() -> new MobEffectInstance(ModEffects.SPICY_HOLDER, 100, 2), 1.0f)
-            .build();
+    public static final FoodProperties RED_PEPPER = spicyFood(2, 0.3f, 200, 2);
 
     // 배추
     public static final FoodProperties KIMCHI_CABBAGE_FOOD = new FoodProperties.Builder()
@@ -104,6 +80,14 @@ public class ModFoodProperties {
 
     private static FoodProperties food(int nutrition, float saturation) {
         return new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build();
+    }
+
+    private static FoodProperties spicyFood(int nutrition, float saturation, int durationTicks, int amplifier) {
+        return new FoodProperties.Builder()
+                .nutrition(nutrition)
+                .saturationModifier(saturation)
+                .effect(() -> new MobEffectInstance(ModEffects.SPICY_HOLDER, durationTicks, amplifier), 1.0f)
+                .build();
     }
 
     public static FoodProperties ssam(FoodProperties... ingredients) {

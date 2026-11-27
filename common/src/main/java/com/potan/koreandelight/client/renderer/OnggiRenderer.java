@@ -125,6 +125,12 @@ public class OnggiRenderer implements BlockEntityRenderer<OnggiBlockEntity> {
             g = 1.0F;
             b = 1.0F;
             a = 0.95F;
+        } else if (fluid.isSame(ModFluids.SOURCE_FISH_SAUCE.get()) || fluid.isSame(ModFluids.FLOWING_FISH_SAUCE.get())) {
+            textureLocation = WATER_STILL;
+            r = 0.65F;
+            g = 0.34F;
+            b = 0.12F;
+            a = 0.90F;
         } else if (fluid.isSame(Fluids.LAVA)) {
             textureLocation = LAVA_STILL;
             r = 1.0F;

@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_fermented_meju": {
+    "has_soy_sauce_bucket": {
       "conditions": {
         "items": [
           {
-            "items": "koreandelight:fermented_meju_block"
+            "items": "koreandelight:soy_sauce_bucket"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "koreandelight:meju_powder"
+        "recipe": "koreandelight:soy_sauce_bottle_from_bucket"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_fermented_meju"
+      "has_soy_sauce_bucket"
     ]
   ],
   "rewards": {
     "recipes": [
-      "koreandelight:meju_powder"
+      "koreandelight:soy_sauce_bottle_from_bucket"
     ]
   }
 }

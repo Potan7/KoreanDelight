@@ -1,0 +1,17 @@
+{
+  "type": "koreandelight:fermentation",
+  "ingredients": [
+    { "tag": "c:foods/raw_fish" },
+    { "tag": "c:foods/raw_fish" }
+  ],
+  "fluid": {
+    "fluid": "minecraft:water",
+    "amount": 1000
+  },
+  "result_fluid": {
+    "fluid": "koreandelight:fish_sauce_fluid",
+    "amount": 1000
+  },
+  "fermentation_time": 2400,
+  "environment": "cool"
+}

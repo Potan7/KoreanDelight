@@ -1,5 +1,5 @@
 {
-  "block.koreandelight.kimjang_basin.ratio": "Cabbage %1$s · Green Onion %2$s · Sugar %3$s · Pepper %4$s · Garlic %5$s (per 2 cabbage: 1 onion/sugar, 2+ pepper/garlic)",
+  "block.koreandelight.kimjang_basin.ratio": "Cabbage %1$s · Green Onion %2$s · Sugar %3$s · Fish Sauce %4$s · Pepper %5$s · Garlic %6$s (per 4 cabbage: 1 onion/sugar/sauce, 2+ pepper/garlic)",
   "block.koreandelight.kimjang_basin": "Kimjang Basin",
   "block.koreandelight.kimjang_basin.mix": "Use an empty hand to mix (%1$s/%2$s).",
   "block.koreandelight.kimjang_basin.finished": "Use an empty hand to collect the kimchi.",
@@ -12,7 +12,6 @@
   "jei.koreandelight.fermentation.environment": "Preferred environment: %s",
   "item.koreandelight.boiled_beans": "Boiled Beans",
   "item.koreandelight.meju_lump": "Meju Lump",
-  "item.koreandelight.meju_powder": "Meju Powder",
   "creativetab.koreandelight": "Korean Delight",
   "item.koreandelight.rice_bowl": "Empty Rice Bowl",
   "block.koreandelight.rice_bowl": "Empty Rice Bowl",
@@ -40,6 +39,10 @@
   "block.koreandelight.soy_sauce_block": "Soy Sauce",
   "item.koreandelight.soy_sauce_bucket": "Soy Sauce Bucket",
   "item.koreandelight.soy_sauce_bottle": "Soy Sauce Bottle",
+  "fluid_type.koreandelight.fish_sauce_fluid": "Fish Sauce",
+  "block.koreandelight.fish_sauce_block": "Fish Sauce",
+  "item.koreandelight.fish_sauce_bucket": "Fish Sauce Bucket",
+  "item.koreandelight.fish_sauce_bottle": "Fish Sauce Bottle",
   "item.koreandelight.meju_block": "Raw Meju",
   "block.koreandelight.meju_block": "Raw Meju",
   "item.koreandelight.fermented_meju_block": "Fermented Meju",
@@ -62,6 +65,7 @@
   "tooltip.koreandelight.spicy_level": "Spicy Level: %d",
   "block.koreandelight.onggi.lid_closed": "The lid is closed. Shift-right-click with an empty hand to open it.",
   "fluid.koreandelight.soy_sauce": "Soy Sauce",
+  "fluid.koreandelight.fish_sauce": "Fish Sauce",
   "gui.koreandelight.onggi.status.empty": "Add ingredients",
   "gui.koreandelight.onggi.status.no_recipe": "No recipe for these ingredients",
   "gui.koreandelight.onggi.status.missing_ingredients": "Missing ingredients",
@@ -76,6 +80,7 @@
   "gui.koreandelight.onggi.fluid.empty": "No fluid",
   "gui.koreandelight.onggi.fluid.water": "Water",
   "gui.koreandelight.onggi.fluid.soy_sauce": "Soy sauce",
+  "gui.koreandelight.onggi.fluid.fish_sauce": "Fish sauce",
   "gui.koreandelight.onggi.remaining": "Fermentation remaining: %s seconds",
   "gui.koreandelight.onggi.bucket_in": "Fluid input",
   "gui.koreandelight.onggi.bucket_out": "Fluid output",
@@ -91,5 +96,7 @@
   "item.koreandelight.meat_ssam": "Meat Ssam",
   "item.koreandelight.lettuce_geotjeori": "Lettuce Geotjeori",
   "item.koreandelight.kimchi_jjigae": "Kimchi Jjigae",
-  "item.koreandelight.kimchi_fried_rice": "Kimchi Fried Rice"
+  "item.koreandelight.doenjang_jjigae": "Doenjang Jjigae",
+  "item.koreandelight.kimchi_fried_rice": "Kimchi Fried Rice",
+  "jei.koreandelight.info.meju_fermentation": "Place raw meju on the ground or hang it from a ceiling to let it ferment over time. More open air around it speeds up fermentation. Break fully fermented meju to obtain Fermented Meju."
 }
