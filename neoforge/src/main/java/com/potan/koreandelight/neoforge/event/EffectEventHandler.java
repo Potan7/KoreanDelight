@@ -9,6 +9,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -40,8 +41,9 @@ public class EffectEventHandler {
     public static void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
 
-        if (stack.getItemHolder().unwrapKey().map(key -> key.location().getNamespace().equals(Koreandelight.MODID)).orElse(false)
-                && stack.has(DataComponents.FOOD)
+        FoodProperties food = stack.get(DataComponents.FOOD);
+        if (food != null && !food.effects().isEmpty()
+                && stack.getItemHolder().unwrapKey().map(key -> key.location().getNamespace().equals(Koreandelight.MODID)).orElse(false)
                 && Configuration.FOOD_EFFECT_TOOLTIP.get()) {
             TextUtils.addFoodEffectTooltip(stack, event.getToolTip()::add, 1.0F, event.getContext().tickRate());
         }

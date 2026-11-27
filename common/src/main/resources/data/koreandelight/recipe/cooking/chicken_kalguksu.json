@@ -23,6 +23,9 @@
       "item": "koreandelight:soy_sauce_bottle"
     }
   ],
+  "container": {
+    "item": "koreandelight:rice_bowl"
+  },
   "result": {
     "id": "koreandelight:chicken_kalguksu",
     "count": 1

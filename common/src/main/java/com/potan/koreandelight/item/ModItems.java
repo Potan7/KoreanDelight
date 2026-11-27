@@ -72,7 +72,7 @@ public class ModItems {
     public static final Supplier<Item> BOILED_BEANS = ITEMS.register("boiled_beans", () -> new Item(new Item.Properties()));
     public static final Supplier<Item> MEJU_LUMP = ITEMS.register("meju_lump", () -> new Item(new Item.Properties()));
     public static final Supplier<Item> MEJU_POWDER = ITEMS.register("meju_powder", () -> new Item(new Item.Properties()));
-    public static final Supplier<Item> TOFU = ITEMS.register("tofu", () -> new Item(new Item.Properties()));
+//    public static final Supplier<Item> TOFU = ITEMS.register("tofu", () -> new Item(new Item.Properties()));
 
     public static final Supplier<Item> MORTAR = ITEMS.register("mortar",
             () -> new BlockItem(ModBlocks.MORTAR.get(), new Item.Properties()));

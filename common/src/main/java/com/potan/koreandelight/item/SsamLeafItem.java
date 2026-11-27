@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.ArrayList;
 import java.util.List;
 
+/*
 public class SsamLeafItem extends Item {
     public static final int MEAT = 1;
     public static final int RICE = 2;
@@ -253,3 +254,4 @@ public class SsamLeafItem extends Item {
         }
     }
 }
+*/

@@ -50,8 +50,11 @@ public class KoreandelightNeoForge {
 
         // 완성된 요리에 Farmer's Delight 배부름(Nourishment) 및 편안함(Comfort) 버프 부여
         addFoodEffect(event, ModFoodItems.KIMCHI_JEON, ModEffects.NOURISHMENT, 3600);
-        addFoodEffect(event, ModFoodItems.STEAMED_EGG, ModEffects.NOURISHMENT, 3600);
+//        addFoodEffect(event, ModFoodItems.STEAMED_EGG, ModEffects.NOURISHMENT, 3600);
         addFoodEffect(event, ModFoodItems.MEAT_SSAM, ModEffects.NOURISHMENT, 3600);
+        addFoodEffect(event, ModFoodItems.KIMCHI_JJIGAE, ModEffects.NOURISHMENT, 6000);
+        addFoodEffect(event, ModFoodItems.KIMCHI_JJIGAE, ModEffects.COMFORT, 6000);
+        addFoodEffect(event, ModFoodItems.KIMCHI_FRIED_RICE, ModEffects.NOURISHMENT, 6000);
         addFoodEffect(event, ModFoodItems.TTEOKBOKKI, ModEffects.NOURISHMENT, 4800);
         addFoodEffect(event, ModFoodItems.BIBIMBAP, ModEffects.NOURISHMENT, 6000);
         addFoodEffect(event, ModFoodItems.JEYUK_BOKKEUM, ModEffects.NOURISHMENT, 6000);
@@ -59,8 +62,8 @@ public class KoreandelightNeoForge {
         addFoodEffect(event, ModFoodItems.CHICKEN_KALGUKSU, ModEffects.COMFORT, 6000);
         addFoodEffect(event, ModFoodItems.PORK_GUKBAP, ModEffects.NOURISHMENT, 6000);
         addFoodEffect(event, ModFoodItems.PORK_GUKBAP, ModEffects.COMFORT, 6000);
-        addFoodEffect(event, ModFoodItems.DOENJANG_JJIGAE, ModEffects.NOURISHMENT, 6000);
-        addFoodEffect(event, ModFoodItems.DOENJANG_JJIGAE, ModEffects.COMFORT, 6000);
+//        addFoodEffect(event, ModFoodItems.DOENJANG_JJIGAE, ModEffects.NOURISHMENT, 6000);
+//        addFoodEffect(event, ModFoodItems.DOENJANG_JJIGAE, ModEffects.COMFORT, 6000);
     }
 
     private static void addFoodEffect(ModifyDefaultComponentsEvent event, Supplier<Item> itemSupplier,

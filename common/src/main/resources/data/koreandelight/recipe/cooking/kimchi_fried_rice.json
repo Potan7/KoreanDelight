@@ -1,0 +1,27 @@
+{
+  "type": "farmersdelight:cooking",
+  "cookingtime": 200,
+  "experience": 1.0,
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "farmersdelight:cooked_rice"
+    },
+    {
+      "tag": "koreandelight:kimchi"
+    },
+    {
+      "item": "farmersdelight:fried_egg"
+    },
+    {
+      "item": "koreandelight:green_onion"
+    }
+  ],
+  "container": {
+    "item": "koreandelight:rice_bowl"
+  },
+  "result": {
+    "id": "koreandelight:kimchi_fried_rice",
+    "count": 1
+  }
+}

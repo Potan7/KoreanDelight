@@ -3,7 +3,7 @@ package com.potan.koreandelight.block.custom;
 import com.potan.koreandelight.block.ModBlockEntityTypes;
 import com.potan.koreandelight.block.ModBlocks;
 import com.potan.koreandelight.item.ModFoodItems;
-import com.potan.koreandelight.item.SsamLeafItem;
+//import com.potan.koreandelight.item.SsamLeafItem;
 import com.potan.koreandelight.block.blockentity.RiceBowlBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -82,11 +82,11 @@ public class RiceBowlBlock extends Block implements EntityBlock {
             return container == null ? List.of() : List.of(new ItemStack(container));
         }
         List<ItemStack> drops = super.getDrops(state, params);
-        if (state.is(ModBlocks.KIMCHI_BOWL.get())
-                && params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof RiceBowlBlockEntity bowl
-                && !bowl.getStoredDish().isEmpty()) {
-            return drops.stream().map(stack -> stack.is(ModFoodItems.KIMCHI_BOWL.get()) ? bowl.getStoredDish() : stack).toList();
-        }
+//        if (state.is(ModBlocks.KIMCHI_BOWL.get())
+//                && params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof RiceBowlBlockEntity bowl
+//                && !bowl.getStoredDish().isEmpty()) {
+//            return drops.stream().map(stack -> stack.is(ModFoodItems.KIMCHI_BOWL.get()) ? bowl.getStoredDish() : stack).toList();
+//        }
         return drops;
     }
 
@@ -108,12 +108,14 @@ public class RiceBowlBlock extends Block implements EntityBlock {
     }
 
     public static Item dishLeaf(BlockState state) {
-        return state.is(ModBlocks.LETTUCE_BOWL.get()) ? ModFoodItems.LETTUCE.get() : null;
+//        return state.is(ModBlocks.LETTUCE_BOWL.get()) ? ModFoodItems.LETTUCE.get() : null;
+        return null;
     }
 
     public static boolean canTakeLeaf(ItemStack held, Item leaf) {
-        return held.isEmpty() || (held.is(leaf) && SsamLeafItem.getIngredients(held) == 0
-                && held.getCount() < held.getMaxStackSize());
+//        return held.isEmpty() || (held.is(leaf) && SsamLeafItem.getIngredients(held) == 0
+//                && held.getCount() < held.getMaxStackSize());
+        return false;
     }
 
     public static InteractionResult takeLeaf(BlockState state, Level level, BlockPos pos, Player player) {
@@ -183,11 +185,11 @@ public class RiceBowlBlock extends Block implements EntityBlock {
             return InteractionResult.SUCCESS;
         }
         ItemStack pickedUp = pickupStack(state);
-        if (state.is(ModBlocks.KIMCHI_BOWL.get())
-                && level.getBlockEntity(pos) instanceof RiceBowlBlockEntity bowl
-                && !bowl.getStoredDish().isEmpty()) {
-            pickedUp = bowl.getStoredDish();
-        }
+//        if (state.is(ModBlocks.KIMCHI_BOWL.get())
+//                && level.getBlockEntity(pos) instanceof RiceBowlBlockEntity bowl
+//                && !bowl.getStoredDish().isEmpty()) {
+//            pickedUp = bowl.getStoredDish();
+//        }
         if (!level.removeBlock(pos, false)) {
             return InteractionResult.FAIL;
         }

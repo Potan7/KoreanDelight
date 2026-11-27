@@ -7,6 +7,7 @@ import net.minecraft.world.item.TooltipFlag;
 
 import java.util.List;
 
+/*
 public class SsamItem extends Item {
     public SsamItem(Properties properties) {
         super(properties);
@@ -18,3 +19,4 @@ public class SsamItem extends Item {
         SsamLeafItem.appendIngredientsTooltip(stack, tooltip);
     }
 }
+*/

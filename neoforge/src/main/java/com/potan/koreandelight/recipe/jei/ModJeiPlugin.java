@@ -18,6 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import vectorwing.farmersdelight.common.crafting.CookingPotRecipe;
 import vectorwing.farmersdelight.common.registry.ModRecipeTypes;
@@ -68,11 +69,14 @@ public class ModJeiPlugin implements IModPlugin {
                 .toList();
         registration.addRecipes(MortarCategory.TYPE, mortarRecipes);
         int batch = KimjangBasinBlockEntity.BATCH_SIZE;
+        int baseSeasoning = KimjangBasinBlockEntity.BASE_SEASONING_COUNT;
         int seasoning = KimjangBasinBlockEntity.SEASONING_COUNT;
         registration.addRecipes(KimjangCategory.TYPE, List.of(
                 new KimjangCategory.Recipe(
                         Component.translatable("jei.koreandelight.kimjang.mix", KimjangBasinBlockEntity.MIXES),
                         List.of(new ItemStack(ModFoodItems.KIMCHI_CABBAGE.get(), batch),
+                                new ItemStack(ModFoodItems.GREEN_ONION.get(), baseSeasoning),
+                                new ItemStack(Items.SUGAR, baseSeasoning),
                                 new ItemStack(ModItems.RED_PEPPER_POWDER.get(), seasoning),
                                 new ItemStack(ModItems.MINCED_GARLIC.get(), seasoning)),
                         List.of(new ItemStack(ModFoodItems.KIMCHI.get(), batch)))));

@@ -1,0 +1,27 @@
+{
+  "type": "farmersdelight:cooking",
+  "cookingtime": 200,
+  "experience": 1.0,
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "tag": "koreandelight:kimchi"
+    },
+    {
+      "tag": "c:foods/raw_pork"
+    },
+    {
+      "item": "koreandelight:green_onion"
+    },
+    {
+      "item": "koreandelight:minced_garlic"
+    }
+  ],
+  "container": {
+    "item": "koreandelight:rice_bowl"
+  },
+  "result": {
+    "id": "koreandelight:kimchi_jjigae",
+    "count": 1
+  }
+}

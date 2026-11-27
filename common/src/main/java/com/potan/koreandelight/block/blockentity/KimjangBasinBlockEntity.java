@@ -22,6 +22,7 @@ import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -29,15 +30,18 @@ import net.minecraft.world.level.block.state.BlockState;
 public class KimjangBasinBlockEntity extends BlockEntity {
     public static final int BATCH_SIZE = 2;
     public static final int MAX_BATCHES = 8;
+    public static final int BASE_SEASONING_COUNT = 1;
     public static final int SEASONING_COUNT = 2;
     public static final int MAX_SPICY_LEVEL = 3;
     public static final int MAX_SPICY_SECONDS = 60;
     public static final int MIXES = 3;
     private static final int CABBAGE = 0;
+    private static final int GREEN_ONION = 1;
     private static final int PEPPER = 2;
     private static final int GARLIC = 3;
+    private static final int SUGAR = 4;
 
-    private final NonNullList<ItemStack> items = NonNullList.withSize(4, ItemStack.EMPTY);
+    private final NonNullList<ItemStack> items = NonNullList.withSize(5, ItemStack.EMPTY);
     private int mixes;
 
     public KimjangBasinBlockEntity(BlockPos pos, BlockState state) {
@@ -55,6 +59,10 @@ public class KimjangBasinBlockEntity extends BlockEntity {
         }
         if (held.is(ModFoodItems.KIMCHI_CABBAGE.get())) {
             add(player, held, CABBAGE, BATCH_SIZE * MAX_BATCHES);
+        } else if (held.is(ModFoodItems.GREEN_ONION.get())) {
+            add(player, held, GREEN_ONION, BASE_SEASONING_COUNT * MAX_BATCHES);
+        } else if (held.is(Items.SUGAR)) {
+            add(player, held, SUGAR, BASE_SEASONING_COUNT * MAX_BATCHES);
         } else if (held.is(ModItems.RED_PEPPER_POWDER.get())) {
             add(player, held, PEPPER, SEASONING_COUNT * MAX_BATCHES * MAX_SPICY_LEVEL);
         } else if (held.is(ModItems.MINCED_GARLIC.get())) {
@@ -114,14 +122,19 @@ public class KimjangBasinBlockEntity extends BlockEntity {
     }
 
     private boolean readyToMix() {
-        return cabbage().is(ModFoodItems.KIMCHI_CABBAGE.get()) && cabbage().getCount() > 0
-                && cabbage().getCount() % BATCH_SIZE == 0
-                && items.get(PEPPER).getCount() >= cabbage().getCount() / BATCH_SIZE * SEASONING_COUNT
-                && items.get(PEPPER).getCount() % (cabbage().getCount() / BATCH_SIZE * SEASONING_COUNT) == 0
-                && items.get(PEPPER).getCount() <= cabbage().getCount() / BATCH_SIZE * SEASONING_COUNT * MAX_SPICY_LEVEL
-                && items.get(GARLIC).getCount() >= cabbage().getCount() / BATCH_SIZE * SEASONING_COUNT
-                && items.get(GARLIC).getCount() % (cabbage().getCount() / BATCH_SIZE * SEASONING_COUNT) == 0
-                && items.get(GARLIC).getCount() <= cabbage().getCount() / BATCH_SIZE * SEASONING_COUNT * MAX_SPICY_SECONDS / 10;
+        if (!cabbage().is(ModFoodItems.KIMCHI_CABBAGE.get()) || cabbage().getCount() <= 0
+                || cabbage().getCount() % BATCH_SIZE != 0) {
+            return false;
+        }
+        int batches = cabbage().getCount() / BATCH_SIZE;
+        return items.get(GREEN_ONION).getCount() == batches * BASE_SEASONING_COUNT
+                && items.get(SUGAR).getCount() == batches * BASE_SEASONING_COUNT
+                && items.get(PEPPER).getCount() >= batches * SEASONING_COUNT
+                && items.get(PEPPER).getCount() % (batches * SEASONING_COUNT) == 0
+                && items.get(PEPPER).getCount() <= batches * SEASONING_COUNT * MAX_SPICY_LEVEL
+                && items.get(GARLIC).getCount() >= batches * SEASONING_COUNT
+                && items.get(GARLIC).getCount() % (batches * SEASONING_COUNT) == 0
+                && items.get(GARLIC).getCount() <= batches * SEASONING_COUNT * MAX_SPICY_SECONDS / 10;
     }
 
     public NonNullList<ItemStack> takeContents() {
@@ -141,6 +154,7 @@ public class KimjangBasinBlockEntity extends BlockEntity {
             status = Component.translatable(prefix + "mix", mixes, MIXES);
         } else {
             status = Component.translatable(prefix + "ratio", cabbage().getCount(),
+                    items.get(GREEN_ONION).getCount(), items.get(SUGAR).getCount(),
                     items.get(PEPPER).getCount(), items.get(GARLIC).getCount());
         }
         player.displayClientMessage(status, true);

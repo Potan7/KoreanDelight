@@ -12,6 +12,7 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 
+/*
 public class KimchiBowlRecipe extends ShapelessRecipe {
     public KimchiBowlRecipe(ShapelessRecipe recipe) {
         super(recipe.getGroup(), recipe.category(), recipe.getResultItem(null), recipe.getIngredients());
@@ -49,3 +50,4 @@ public class KimchiBowlRecipe extends ShapelessRecipe {
         @Override public StreamCodec<RegistryFriendlyByteBuf, KimchiBowlRecipe> streamCodec() { return STREAM; }
     }
 }
+*/

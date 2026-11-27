@@ -1,7 +1,7 @@
 package com.potan.koreandelight.data;
 
 import com.potan.koreandelight.Koreandelight;
-import com.potan.koreandelight.block.custom.RiceBowlBlock;
+//import com.potan.koreandelight.block.custom.RiceBowlBlock;
 import com.potan.koreandelight.item.ModFoodItems;
 import com.potan.koreandelight.item.ModItems;
 import net.minecraft.core.HolderLookup;
@@ -47,48 +47,48 @@ public class ModRecipeProvider extends RecipeProvider {
         seedFromCrop(output, ModFoodItems.GREEN_ONION.get(), ModItems.GREEN_ONION_SEEDS.get(), "green_onion");
         seedFromCrop(output, ModFoodItems.LETTUCE.get(), ModItems.LETTUCE_SEEDS.get(), "lettuce");
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModFoodItems.KIMCHI_BOWL.get())
-                .requires(ModItems.RICE_BOWL.get()).requires(ModFoodItems.KIMCHI.get())
-                .unlockedBy("has_kimchi", has(ModFoodItems.KIMCHI.get()))
-                .save(new RecipeOutput() {
-                    @Override
-                    public void accept(ResourceLocation id, net.minecraft.world.item.crafting.Recipe<?> recipe,
-                                       net.minecraft.advancements.AdvancementHolder advancement,
-                                       net.neoforged.neoforge.common.conditions.ICondition... conditions) {
-                        output.accept(id, new com.potan.koreandelight.recipe.KimchiBowlRecipe(
-                                (net.minecraft.world.item.crafting.ShapelessRecipe) recipe), advancement, conditions);
-                    }
-
-                    @Override
-                    public net.minecraft.advancements.Advancement.Builder advancement() {
-                        return output.advancement();
-                    }
-                }, modRecipe("kimchi_bowl"));
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModFoodItems.LETTUCE_BOWL.get())
-                .requires(Items.BOWL).requires(ModFoodItems.LETTUCE.get(), RiceBowlBlock.DISH_SERVINGS)
-                .unlockedBy("has_lettuce", has(ModFoodItems.LETTUCE.get()))
-                .save(output, modRecipe("lettuce_bowl"));
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModFoodItems.LETTUCE.get(), RiceBowlBlock.DISH_SERVINGS)
-                .requires(ModFoodItems.LETTUCE_BOWL.get())
-                .unlockedBy("has_lettuce_bowl", has(ModFoodItems.LETTUCE_BOWL.get()))
-                .save(output, modRecipe("lettuce_from_bowl"));
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModFoodItems.GARLIC_BOWL.get())
-                .requires(ModItems.RICE_BOWL.get()).requires(ModItems.GARLIC.get())
-                .unlockedBy("has_garlic", has(ModItems.GARLIC.get()))
-                .save(output, modRecipe("garlic_bowl"));
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.GARLIC.get())
-                .requires(ModFoodItems.GARLIC_BOWL.get())
-                .unlockedBy("has_garlic_bowl", has(ModFoodItems.GARLIC_BOWL.get()))
-                .save(output, modRecipe("garlic_from_bowl"));
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModFoodItems.SSAMJANG_BOWL.get())
-                .requires(ModItems.RICE_BOWL.get()).requires(ModFoodItems.SSAMJANG.get())
-                .unlockedBy("has_ssamjang", has(ModFoodItems.SSAMJANG.get()))
-                .save(output, modRecipe("ssamjang_bowl"));
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModFoodItems.SSAMJANG.get())
-                .requires(ModFoodItems.SSAMJANG_BOWL.get())
-                .unlockedBy("has_ssamjang_bowl", has(ModFoodItems.SSAMJANG_BOWL.get()))
-                .save(output, modRecipe("ssamjang_from_bowl"));
+//        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModFoodItems.KIMCHI_BOWL.get())
+//                .requires(ModItems.RICE_BOWL.get()).requires(ModFoodItems.KIMCHI.get())
+//                .unlockedBy("has_kimchi", has(ModFoodItems.KIMCHI.get()))
+//                .save(new RecipeOutput() {
+//                    @Override
+//                    public void accept(ResourceLocation id, net.minecraft.world.item.crafting.Recipe<?> recipe,
+//                                       net.minecraft.advancements.AdvancementHolder advancement,
+//                                       net.neoforged.neoforge.common.conditions.ICondition... conditions) {
+//                        output.accept(id, new com.potan.koreandelight.recipe.KimchiBowlRecipe(
+//                                (net.minecraft.world.item.crafting.ShapelessRecipe) recipe), advancement, conditions);
+//                    }
+//
+//                    @Override
+//                    public net.minecraft.advancements.Advancement.Builder advancement() {
+//                        return output.advancement();
+//                    }
+//                }, modRecipe("kimchi_bowl"));
+//        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModFoodItems.LETTUCE_BOWL.get())
+//                .requires(Items.BOWL).requires(ModFoodItems.LETTUCE.get(), RiceBowlBlock.DISH_SERVINGS)
+//                .unlockedBy("has_lettuce", has(ModFoodItems.LETTUCE.get()))
+//                .save(output, modRecipe("lettuce_bowl"));
+//        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModFoodItems.LETTUCE.get(), RiceBowlBlock.DISH_SERVINGS)
+//                .requires(ModFoodItems.LETTUCE_BOWL.get())
+//                .unlockedBy("has_lettuce_bowl", has(ModFoodItems.LETTUCE_BOWL.get()))
+//                .save(output, modRecipe("lettuce_from_bowl"));
+//
+//        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModFoodItems.GARLIC_BOWL.get())
+//                .requires(ModItems.RICE_BOWL.get()).requires(ModItems.GARLIC.get())
+//                .unlockedBy("has_garlic", has(ModItems.GARLIC.get()))
+//                .save(output, modRecipe("garlic_bowl"));
+//        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.GARLIC.get())
+//                .requires(ModFoodItems.GARLIC_BOWL.get())
+//                .unlockedBy("has_garlic_bowl", has(ModFoodItems.GARLIC_BOWL.get()))
+//                .save(output, modRecipe("garlic_from_bowl"));
+//        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModFoodItems.SSAMJANG_BOWL.get())
+//                .requires(ModItems.RICE_BOWL.get()).requires(ModFoodItems.SSAMJANG.get())
+//                .unlockedBy("has_ssamjang", has(ModFoodItems.SSAMJANG.get()))
+//                .save(output, modRecipe("ssamjang_bowl"));
+//        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModFoodItems.SSAMJANG.get())
+//                .requires(ModFoodItems.SSAMJANG_BOWL.get())
+//                .unlockedBy("has_ssamjang_bowl", has(ModFoodItems.SSAMJANG_BOWL.get()))
+//                .save(output, modRecipe("ssamjang_from_bowl"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModFoodItems.SSAMJANG.get())
                 .requires(ModFoodItems.DOENJANG.get()).requires(ModItems.GOCHUJANG.get())
@@ -191,6 +191,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .requires(ModFoodItems.LETTUCE.get())
                 .requires(ModItems.GOCHUJANG.get())
                 .requires(ModItems.SOY_SAUCE_BOTTLE.get())
+                .requires(ModItems.RICE_BOWL.get())
                 .unlockedBy("has_gochujang", has(ModItems.GOCHUJANG.get()))
                 .save(output, modRecipe("bibimbap"));
     }
