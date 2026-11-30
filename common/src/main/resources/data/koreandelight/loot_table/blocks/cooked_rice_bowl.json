@@ -11,16 +11,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "koreandelight:cooked_rice_bowl",
-          "functions": [
-            {
-              "function": "minecraft:copy_state",
-              "block": "koreandelight:cooked_rice_bowl",
-              "properties": [
-                "servings"
-              ]
-            }
-          ]
+          "name": "koreandelight:cooked_rice_bowl"
         }
       ]
     }

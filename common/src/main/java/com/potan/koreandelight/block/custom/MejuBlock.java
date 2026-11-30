@@ -18,7 +18,9 @@ public class MejuBlock extends MejuBaseBlock {
     }
 
     @Override
-    public boolean isRandomlyTicking(BlockState state) {return true;}
+    public boolean isRandomlyTicking(BlockState state) {
+        return state.getValue(AGE) < getMaxAge();
+    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -33,22 +35,9 @@ public class MejuBlock extends MejuBaseBlock {
         if (level.isClientSide) {
             return;
         }
-            int age = state.getValue(AGE);
-        if (age < getMaxAge()) {
-
-            // 기본값 20%, 주변에 빈 블록이 많을수록 증가
-            float chance = 0.2f;
-            for (BlockPos neighborPos : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
-                // 상하좌우가 빈 블록인지 확인
-                if (level.isEmptyBlock(neighborPos)) {
-                    chance += 0.1f;
-                }
-            }
-
-            // 확률에 따라 성장
-            if (level.getRandom().nextFloat() < chance) {
-                level.setBlock(pos, state.setValue(AGE, age+1), 3);
-            }
+        int age = state.getValue(AGE);
+        if (age < getMaxAge() && random.nextFloat() < 0.2f) {
+            level.setBlock(pos, state.setValue(AGE, age + 1), 3);
         }
     }
 
@@ -57,6 +46,6 @@ public class MejuBlock extends MejuBaseBlock {
 
     @Override
     public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
-        return getMaxAge() + 1 - blockState.getValue(AGE);
+        return blockState.getValue(AGE) * 15 / getMaxAge();
     }
 }

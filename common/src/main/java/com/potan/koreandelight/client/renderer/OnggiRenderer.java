@@ -3,7 +3,6 @@ package com.potan.koreandelight.client.renderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import com.potan.koreandelight.Koreandelight;
 import com.potan.koreandelight.block.ModBlocks;
 import com.potan.koreandelight.block.blockentity.OnggiBlockEntity;
 import com.potan.koreandelight.block.custom.OnggiBlock;
@@ -34,7 +33,6 @@ import java.util.function.Function;
 public class OnggiRenderer implements BlockEntityRenderer<OnggiBlockEntity> {
     private static final ResourceLocation WATER_STILL = ResourceLocation.withDefaultNamespace("block/water_still");
     private static final ResourceLocation LAVA_STILL = ResourceLocation.withDefaultNamespace("block/lava_still");
-    private static final ResourceLocation SOY_SAUCE_STILL = ResourceLocation.fromNamespaceAndPath(Koreandelight.MODID, "block/soy_sauce_still");
 
     private final ItemRenderer itemRenderer;
 
@@ -120,10 +118,10 @@ public class OnggiRenderer implements BlockEntityRenderer<OnggiBlockEntity> {
         float r = 0.25F, g = 0.46F, b = 0.89F, a = 0.80F; // 기본 물 색상
 
         if (fluid.isSame(ModFluids.SOURCE_SOY_SAUCE.get()) || fluid.isSame(ModFluids.FLOWING_SOY_SAUCE.get())) {
-            textureLocation = SOY_SAUCE_STILL;
-            r = 1.0F;
-            g = 1.0F;
-            b = 1.0F;
+            textureLocation = WATER_STILL;
+            r = 65.0F / 255.0F;
+            g = 32.0F / 255.0F;
+            b = 16.0F / 255.0F;
             a = 0.95F;
         } else if (fluid.isSame(ModFluids.SOURCE_FISH_SAUCE.get()) || fluid.isSame(ModFluids.FLOWING_FISH_SAUCE.get())) {
             textureLocation = WATER_STILL;

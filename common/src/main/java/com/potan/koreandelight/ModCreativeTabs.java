@@ -39,19 +39,13 @@ public class ModCreativeTabs {
                         output.accept(ModItems.KIMJANG_BASIN.get());
                         output.accept(ModItems.BOILED_BEANS.get());
                         output.accept(ModItems.MEJU_LUMP.get());
-//                        output.accept(ModItems.TOFU.get());
                         output.accept(ModItems.ONGGI_BLOCK_ITEM.get());
                         output.accept(ModItems.MEJU_BLOCK_ITEM.get());
                         output.accept(ModItems.FERMENTED_MEJU.get());
                         output.accept(ModItems.RICE_BOWL.get());
                         output.accept(ModItems.LETTUCE_SEEDS.get());
                         output.accept(ModFoodItems.LETTUCE.get());
-//                        output.accept(ModFoodItems.SSAM.get());
                         output.accept(ModFoodItems.SSAMJANG.get());
-//                        output.accept(ModFoodItems.GARLIC_BOWL.get());
-//                        output.accept(ModFoodItems.SSAMJANG_BOWL.get());
-//                        output.accept(ModFoodItems.KIMCHI_BOWL.get());
-//                        output.accept(ModFoodItems.LETTUCE_BOWL.get());
 
                         // 음식류 추가
                         output.accept(ModFoodItems.COOKED_RICE_BOWL.get());
@@ -75,11 +69,6 @@ public class ModCreativeTabs {
                         output.accept(ModFoodItems.LETTUCE_GEOTJEORI.get());
                         output.accept(ModFoodItems.KIMCHI_JJIGAE.get());
                         output.accept(ModFoodItems.KIMCHI_FRIED_RICE.get());
-//                        output.accept(ModFoodItems.RADISH.get());
-//                        output.accept(ModFoodItems.GRILLED_KIMCHI.get());
-//                        output.accept(ModFoodItems.GRILLED_GARLIC.get());
-//                        output.accept(ModFoodItems.DONGCHIMI.get());
-//                        output.accept(ModFoodItems.STEAMED_EGG.get());
                     }).build()
     );
 

@@ -16,11 +16,7 @@ public class ModBlockEntityTypes {
 
     public static final Supplier<BlockEntityType<RiceBowlBlockEntity>> RICE_BOWL = BLOCK_ENTITY_TYPES.register(
             "rice_bowl", () -> BlockEntityType.Builder.of(RiceBowlBlockEntity::new,
-                    ModBlocks.RICE_BOWL.get(), ModBlocks.COOKED_RICE_BOWL.get(),
-//                    ModBlocks.KIMCHI_BOWL.get(),
-//                    ModBlocks.GARLIC_BOWL.get(), ModBlocks.SSAMJANG_BOWL.get(),
-//                    ModBlocks.LETTUCE_BOWL.get(),
-                    ModBlocks.JEYUK_BOKKEUM.get()).build(null));
+                    ModBlocks.RICE_BOWL.get(), ModBlocks.COOKED_RICE_BOWL.get()).build(null));
 
     public static final Supplier<BlockEntityType<com.potan.koreandelight.block.blockentity.MortarBlockEntity>> MORTAR =
             BLOCK_ENTITY_TYPES.register("mortar", () -> BlockEntityType.Builder.of(

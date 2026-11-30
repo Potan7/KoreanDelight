@@ -6,14 +6,11 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
-import java.util.List;
-import java.util.ArrayList;
 import java.util.Optional;
 
 public class ModFoodProperties {
     public static final FoodProperties GARLIC = food(2, 0.2f);
     public static final FoodProperties LETTUCE = food(2, 0.3f);
-//    public static final FoodProperties SSAM = ssam(LETTUCE);
     public static final FoodProperties SSAMJANG = spicyFood(2, 0.3f, 300, 0);
     public static final FoodProperties KIMCHI_JEON = spicyFood(8, 0.7f, 3000, 0);
     public static final FoodProperties BIBIMBAP = spicyFood(12, 0.8f, 4200, 0);
@@ -27,17 +24,6 @@ public class ModFoodProperties {
     public static final FoodProperties LETTUCE_GEOTJEORI = spicyFood(5, 0.5f, 900, 0);
     public static final FoodProperties KIMCHI_JJIGAE = spicyFood(14, 0.8f, 4800, 0);
     public static final FoodProperties KIMCHI_FRIED_RICE = spicyFood(12, 0.8f, 4800, 0);
-
-    // shortcut: 신규 음식 영양치는 임시값이며, 1회분 배분과 중화 효과 구현 시 조정합니다.
-//    public static final FoodProperties RADISH = food(2, 0.3f);
-//    public static final FoodProperties GRILLED_KIMCHI = new FoodProperties.Builder()
-//            .nutrition(7)
-//            .saturationModifier(0.7f)
-//            .effect(() -> new MobEffectInstance(ModEffects.SPICY_HOLDER, 200, 0), 1.0f)
-//            .build();
-//    public static final FoodProperties GRILLED_GARLIC = food(3, 0.4f);
-//    public static final FoodProperties DONGCHIMI = food(4, 0.5f);
-//    public static final FoodProperties STEAMED_EGG = food(6, 0.6f);
 
     // 김치: 표준 매콤함 (100% 확률)
     public static final FoodProperties KIMCHI_FOOD = spicyFood(6, 0.6f, 600, 0);
@@ -88,22 +74,6 @@ public class ModFoodProperties {
                 .saturationModifier(saturation)
                 .effect(() -> new MobEffectInstance(ModEffects.SPICY_HOLDER, durationTicks, amplifier), 1.0f)
                 .build();
-    }
-
-    public static FoodProperties ssam(FoodProperties... ingredients) {
-        int nutrition = 0;
-        float saturation = 0;
-        List<FoodProperties.PossibleEffect> effects = new ArrayList<>();
-        for (FoodProperties ingredient : ingredients) {
-            nutrition += ingredient.nutrition();
-            saturation += ingredient.saturation();
-            effects.addAll(ingredient.effects());
-        }
-        // The first entry is the outer leaf, which does not count as a filling.
-        if (ingredients.length >= 4) {
-            saturation *= 1.2F;
-        }
-        return new FoodProperties(nutrition, saturation, false, 1.6F, Optional.empty(), List.copyOf(effects));
     }
 
     public static FoodProperties servedIn(FoodProperties food, ItemLike container) {

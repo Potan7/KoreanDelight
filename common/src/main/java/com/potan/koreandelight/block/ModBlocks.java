@@ -1,8 +1,8 @@
 package com.potan.koreandelight.block;
 
-import com.potan.koreandelight.block.custom.MejuBlock;
 import com.potan.koreandelight.block.custom.KimjangBasinBlock;
 import com.potan.koreandelight.block.custom.MejuBaseBlock;
+import com.potan.koreandelight.block.custom.MejuBlock;
 import com.potan.koreandelight.block.custom.OnggiBlock;
 import com.potan.koreandelight.block.custom.RiceBowlBlock;
 import com.potan.koreandelight.fluid.ModFluids;
@@ -10,7 +10,6 @@ import com.potan.koreandelight.platform.RegistrationProvider;
 import com.potan.koreandelight.platform.Services;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -26,22 +25,6 @@ public class ModBlocks {
     public static final Supplier<Block> COOKED_RICE_BOWL = BLOCKS.register("cooked_rice_bowl",
             () -> new RiceBowlBlock(BlockBehaviour.Properties.of().noOcclusion().strength(0.2F).sound(SoundType.DECORATED_POT),
                     RiceBowlBlock.DEFAULT_SHAPE, RiceBowlBlock.DISH_SERVINGS));
-
-//    public static final Supplier<Block> KIMCHI_BOWL = bowl("kimchi_bowl");
-//    public static final Supplier<Block> GARLIC_BOWL = bowl("garlic_bowl");
-//    public static final Supplier<Block> SSAMJANG_BOWL = bowl("ssamjang_bowl");
-//    public static final Supplier<Block> LETTUCE_BOWL = BLOCKS.register("lettuce_bowl",
-//            () -> new RiceBowlBlock(BlockBehaviour.Properties.of().noOcclusion().strength(0.2F)
-//                    .sound(SoundType.WOOD), Block.box(2, 0, 2, 14, 4, 14), RiceBowlBlock.DISH_SERVINGS));
-    public static final Supplier<Block> JEYUK_BOKKEUM = BLOCKS.register("jeyuk_bokkeum",
-            () -> new RiceBowlBlock(BlockBehaviour.Properties.of().noOcclusion().strength(0.2F)
-                    .sound(SoundType.WOOD), Block.box(1, 0, 1.5, 15, 7, 14.5), RiceBowlBlock.DISH_SERVINGS));
-
-//    private static Supplier<Block> bowl(String name) {
-//        return BLOCKS.register(name, () -> new RiceBowlBlock(BlockBehaviour.Properties.of()
-//                .noOcclusion().strength(0.2F).sound(SoundType.DECORATED_POT),
-//                RiceBowlBlock.DEFAULT_SHAPE, RiceBowlBlock.DISH_SERVINGS));
-//    }
 
     // 간장 액체 블록
     public static final Supplier<LiquidBlock> SOY_SAUCE_BLOCK = BLOCKS.register(

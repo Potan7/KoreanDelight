@@ -1,3 +1,6 @@
 {
-  "parent": "koreandelight:block/jeyuk_bokkeum"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "koreandelight:item/jeyuk_bokkeum"
+  }
 }

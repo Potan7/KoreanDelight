@@ -100,6 +100,21 @@ public class KimjangBasinBlock extends Block implements EntityBlock {
     }
 
     @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide && state.getValue(PART) != Part.NORTH_WEST) {
+            BlockPos origin = origin(state, pos);
+            BlockState originState = level.getBlockState(origin);
+            if (originState.is(this) && originState.getValue(PART) == Part.NORTH_WEST) {
+                if (!player.isCreative()) {
+                    Block.dropResources(originState, level, origin, null, player, player.getMainHandItem());
+                }
+                level.removeBlock(origin, false);
+            }
+        }
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moving) {
         if (!replacement.is(this)) {
             if (!level.isClientSide) {

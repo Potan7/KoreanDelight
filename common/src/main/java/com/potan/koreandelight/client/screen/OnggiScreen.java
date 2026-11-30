@@ -100,10 +100,6 @@ public class OnggiScreen extends AbstractContainerScreen<OnggiMenu> {
                 tooltip.add(Component.translatable("gui.koreandelight.onggi.remaining", seconds));
             }
             graphics.renderComponentTooltip(font, tooltip, mouseX, mouseY);
-        } else if (hoveredSlot != null && !hoveredSlot.hasItem()
-                && hoveredSlot.index >= OnggiBlockEntity.BUCKET_IN_SLOT && hoveredSlot.index <= OnggiBlockEntity.BUCKET_OUT_SLOT) {
-            graphics.renderTooltip(font, Component.translatable(hoveredSlot.index == OnggiBlockEntity.BUCKET_IN_SLOT
-                    ? "gui.koreandelight.onggi.bucket_in" : "gui.koreandelight.onggi.bucket_out"), mouseX, mouseY);
         }
     }
 }

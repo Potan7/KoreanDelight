@@ -94,20 +94,12 @@ public class FermentationRecipe implements Recipe<FermentationInput> {
         return ModRecipes.FERMENTATION_RECIPE_TYPE.get();
     }
 
-    public int getFermentation_time() {
-        return fermentationTime;
-    }
-
     public int getFermentationTime() {
         return fermentationTime;
     }
 
     public FermentationEnvironment getEnvironment() {
         return environment;
-    }
-
-    public Ingredient getInput() {
-        return ingredients.isEmpty() ? Ingredient.EMPTY : ingredients.get(0);
     }
 
     public ItemStack getOutput() {
@@ -127,4 +119,3 @@ public class FermentationRecipe implements Recipe<FermentationInput> {
         return ingredients;
     }
 }
-

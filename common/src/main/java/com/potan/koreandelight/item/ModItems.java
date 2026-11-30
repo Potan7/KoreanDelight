@@ -1,6 +1,5 @@
 package com.potan.koreandelight.item;
 
-import com.potan.koreandelight.Koreandelight;
 import com.potan.koreandelight.block.ModBlocks;
 import com.potan.koreandelight.block.ModCropBlocks;
 import com.potan.koreandelight.fluid.ModFluids;
@@ -11,7 +10,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemNameBlockItem;
-import net.minecraft.world.item.Items;
 
 import java.util.function.Supplier;
 
@@ -80,7 +78,6 @@ public class ModItems {
     // 신규 공정용 재료와 도구. 가공 및 획득 레시피는 각 설비 구현 시 연결합니다.
     public static final Supplier<Item> BOILED_BEANS = ITEMS.register("boiled_beans", () -> new Item(new Item.Properties()));
     public static final Supplier<Item> MEJU_LUMP = ITEMS.register("meju_lump", () -> new Item(new Item.Properties()));
-//    public static final Supplier<Item> TOFU = ITEMS.register("tofu", () -> new Item(new Item.Properties()));
 
     public static final Supplier<Item> MORTAR = ITEMS.register("mortar",
             () -> new BlockItem(ModBlocks.MORTAR.get(), new Item.Properties()));
@@ -106,6 +103,6 @@ public class ModItems {
     );
 
     public static void init() {
-        ModFoodItems.init();
+        // 클래스 로딩을 위해 호출됩니다.
     }
 }

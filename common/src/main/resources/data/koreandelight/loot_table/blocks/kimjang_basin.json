@@ -4,10 +4,22 @@
     {
       "rolls": 1,
       "conditions": [
-        { "condition": "minecraft:survives_explosion" }
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "koreandelight:kimjang_basin",
+          "properties": {
+            "part": "north_west"
+          }
+        }
       ],
       "entries": [
-        { "type": "minecraft:item", "name": "koreandelight:kimjang_basin" }
+        {
+          "type": "minecraft:item",
+          "name": "koreandelight:kimjang_basin"
+        }
       ]
     }
   ]

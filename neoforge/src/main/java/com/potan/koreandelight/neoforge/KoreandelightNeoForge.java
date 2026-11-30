@@ -49,32 +49,40 @@ public class KoreandelightNeoForge {
         event.modify(ModFoodItems.COOKED_RICE_BOWL.get(), components -> components.set(DataComponents.FOOD, bowlRice));
 
         // 완성된 요리에 Farmer's Delight 배부름(Nourishment) 및 편안함(Comfort) 버프 부여
-        addFoodEffect(event, ModFoodItems.KIMCHI_JEON, ModEffects.NOURISHMENT, 3600);
-//        addFoodEffect(event, ModFoodItems.STEAMED_EGG, ModEffects.NOURISHMENT, 3600);
-        addFoodEffect(event, ModFoodItems.MEAT_SSAM, ModEffects.NOURISHMENT, 3600);
-        addFoodEffect(event, ModFoodItems.KIMCHI_JJIGAE, ModEffects.NOURISHMENT, 6000);
-        addFoodEffect(event, ModFoodItems.KIMCHI_JJIGAE, ModEffects.COMFORT, 6000);
-        addFoodEffect(event, ModFoodItems.KIMCHI_FRIED_RICE, ModEffects.NOURISHMENT, 6000);
-        addFoodEffect(event, ModFoodItems.TTEOKBOKKI, ModEffects.NOURISHMENT, 4800);
-        addFoodEffect(event, ModFoodItems.BIBIMBAP, ModEffects.NOURISHMENT, 6000);
-        addFoodEffect(event, ModFoodItems.JEYUK_BOKKEUM, ModEffects.NOURISHMENT, 6000);
-        addFoodEffect(event, ModFoodItems.CHICKEN_KALGUKSU, ModEffects.NOURISHMENT, 6000);
-        addFoodEffect(event, ModFoodItems.CHICKEN_KALGUKSU, ModEffects.COMFORT, 6000);
-        addFoodEffect(event, ModFoodItems.PORK_GUKBAP, ModEffects.NOURISHMENT, 6000);
-        addFoodEffect(event, ModFoodItems.PORK_GUKBAP, ModEffects.COMFORT, 6000);
-        addFoodEffect(event, ModFoodItems.DOENJANG_JJIGAE, ModEffects.NOURISHMENT, 6000);
-        addFoodEffect(event, ModFoodItems.DOENJANG_JJIGAE, ModEffects.COMFORT, 6000);
+        addFoodEffects(event, ModFoodItems.KIMCHI_JEON, new FoodEffectSpec(ModEffects.NOURISHMENT, 3600));
+        addFoodEffects(event, ModFoodItems.MEAT_SSAM, new FoodEffectSpec(ModEffects.NOURISHMENT, 3600));
+        addFoodEffects(event, ModFoodItems.KIMCHI_JJIGAE,
+                new FoodEffectSpec(ModEffects.NOURISHMENT, 6000),
+                new FoodEffectSpec(ModEffects.COMFORT, 6000));
+        addFoodEffects(event, ModFoodItems.KIMCHI_FRIED_RICE, new FoodEffectSpec(ModEffects.NOURISHMENT, 6000));
+        addFoodEffects(event, ModFoodItems.TTEOKBOKKI, new FoodEffectSpec(ModEffects.NOURISHMENT, 4800));
+        addFoodEffects(event, ModFoodItems.BIBIMBAP, new FoodEffectSpec(ModEffects.NOURISHMENT, 6000));
+        addFoodEffects(event, ModFoodItems.JEYUK_BOKKEUM, new FoodEffectSpec(ModEffects.NOURISHMENT, 6000));
+        addFoodEffects(event, ModFoodItems.CHICKEN_KALGUKSU,
+                new FoodEffectSpec(ModEffects.NOURISHMENT, 6000),
+                new FoodEffectSpec(ModEffects.COMFORT, 6000));
+        addFoodEffects(event, ModFoodItems.PORK_GUKBAP,
+                new FoodEffectSpec(ModEffects.NOURISHMENT, 6000),
+                new FoodEffectSpec(ModEffects.COMFORT, 6000));
+        addFoodEffects(event, ModFoodItems.DOENJANG_JJIGAE,
+                new FoodEffectSpec(ModEffects.NOURISHMENT, 6000),
+                new FoodEffectSpec(ModEffects.COMFORT, 6000));
     }
 
-    private static void addFoodEffect(ModifyDefaultComponentsEvent event, Supplier<Item> itemSupplier,
-                                      Holder<MobEffect> effect, int durationTicks) {
+    private record FoodEffectSpec(Holder<MobEffect> effect, int durationTicks) {
+    }
+
+    private static void addFoodEffects(ModifyDefaultComponentsEvent event, Supplier<Item> itemSupplier,
+                                       FoodEffectSpec... extraEffects) {
         Item item = itemSupplier.get();
         FoodProperties base = item.components().get(DataComponents.FOOD);
-        if (base == null) {
+        if (base == null || extraEffects.length == 0) {
             return;
         }
         List<FoodProperties.PossibleEffect> effects = new ArrayList<>(base.effects());
-        effects.add(new FoodProperties.PossibleEffect(() -> new MobEffectInstance(effect, durationTicks, 0), 1.0F));
+        for (FoodEffectSpec spec : extraEffects) {
+            effects.add(new FoodProperties.PossibleEffect(() -> new MobEffectInstance(spec.effect(), spec.durationTicks(), 0), 1.0F));
+        }
         FoodProperties updated = new FoodProperties(
                 base.nutrition(),
                 base.saturation(),
