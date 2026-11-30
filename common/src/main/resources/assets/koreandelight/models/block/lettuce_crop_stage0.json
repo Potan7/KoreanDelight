@@ -1,73 +1,93 @@
 {
-  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
   "textures": {
-    "particle": "minecraft:block/lime_wool",
-    "leaf": "minecraft:block/green_wool",
-    "heart": "minecraft:block/lime_wool"
+    "0": "koreandelight:block/lettuce_crop_stage0",
+    "particle": "koreandelight:block/lettuce_crop_stage0"
   },
   "elements": [
     {
       "from": [
-        6.5,
-        0,
-        6.5
+        8,
+        -1,
+        0
       ],
       "to": [
-        9.5,
-        1.5,
-        9.5
+        8,
+        15,
+        16
       ],
+      "shade": false,
       "faces": {
-        "up": {
-          "texture": "#leaf"
-        },
-        "down": {
-          "texture": "#leaf"
-        },
-        "north": {
-          "texture": "#leaf"
-        },
-        "south": {
-          "texture": "#leaf"
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#0"
         },
         "west": {
-          "texture": "#leaf"
-        },
-        "east": {
-          "texture": "#leaf"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#0"
         }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "y",
+        "origin": [
+          8,
+          -1,
+          8
+        ]
       }
     },
     {
       "from": [
-        7,
-        1.5,
-        7
+        0,
+        -1,
+        8
       ],
       "to": [
-        9,
-        3.0,
-        9
+        16,
+        15,
+        8
       ],
+      "shade": false,
       "faces": {
-        "up": {
-          "texture": "#heart"
-        },
-        "down": {
-          "texture": "#heart"
-        },
         "north": {
-          "texture": "#heart"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#0"
         },
         "south": {
-          "texture": "#heart"
-        },
-        "west": {
-          "texture": "#heart"
-        },
-        "east": {
-          "texture": "#heart"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#0"
         }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "y",
+        "origin": [
+          8,
+          -1,
+          8
+        ]
       }
     }
   ]
