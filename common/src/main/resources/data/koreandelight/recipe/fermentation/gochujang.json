@@ -1,14 +1,26 @@
 {
   "type": "koreandelight:fermentation",
   "ingredients": [
-    { "item": "koreandelight:red_pepper_powder" },
-    { "item": "koreandelight:doenjang" },
-    { "item": "minecraft:sugar" }
+    {
+      "key": "red_pepper_powder",
+      "ingredient": { "item": "koreandelight:red_pepper_powder" },
+      "count": 1
+    },
+    {
+      "key": "doenjang",
+      "ingredient": { "item": "koreandelight:doenjang" },
+      "count": 1
+    },
+    {
+      "key": "sugar",
+      "ingredient": { "item": "minecraft:sugar" },
+      "count": 1
+    }
   ],
   "result": {
+    "id": "koreandelight:gochujang",
     "count": 1,
-    "id": "koreandelight:gochujang"
+    "scale_with": ["red_pepper_powder", "doenjang", "sugar"]
   },
-  "fermentation_time": 1600,
-  "environment": "sunny"
+  "fermentation_time": 1600
 }

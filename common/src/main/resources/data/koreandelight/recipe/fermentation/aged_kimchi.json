@@ -1,12 +1,16 @@
 {
   "type": "koreandelight:fermentation",
-  "ingredient": {
-    "item": "koreandelight:kimchi"
-  },
+  "ingredients": [
+    {
+      "key": "kimchi",
+      "ingredient": { "item": "koreandelight:kimchi" },
+      "count": 1
+    }
+  ],
   "result": {
+    "id": "koreandelight:aged_kimchi",
     "count": 1,
-    "id": "koreandelight:aged_kimchi"
+    "scale_with": "kimchi"
   },
-  "fermentation_time": 100,
-  "environment": "cool"
+  "fermentation_time": 100
 }

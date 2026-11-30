@@ -10,68 +10,108 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
+import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
+/**
+ * Onggi fermentation recipe supporting named input keys and output {@code scale_with} links.
+ */
 public class FermentationRecipe implements Recipe<FermentationInput> {
-    private final ItemStack output;
-    private final NonNullList<Ingredient> ingredients;
-    private final Optional<FluidStackData> fluid;
-    private final Optional<FluidStackData> resultFluid;
-    private final int fermentationTime;
-    private final FermentationEnvironment environment;
-
-    public FermentationRecipe(ItemStack result, NonNullList<Ingredient> ingredients, Optional<FluidStackData> fluid, Optional<FluidStackData> resultFluid, int processTime) {
-        this(result, ingredients, fluid, resultFluid, processTime, FermentationEnvironment.ANY);
+    public record ItemInput(Optional<String> key, Ingredient ingredient, int count) {
     }
 
-    public FermentationRecipe(ItemStack result, NonNullList<Ingredient> ingredients, Optional<FluidStackData> fluid, Optional<FluidStackData> resultFluid, int processTime, FermentationEnvironment environment) {
-        this.output = result;
-        this.ingredients = ingredients;
-        this.fluid = fluid.filter(stack -> !stack.isEmpty());
-        this.resultFluid = resultFluid.filter(stack -> !stack.isEmpty());
-        this.fermentationTime = processTime;
-        this.environment = environment;
+    public record FluidInput(Optional<String> key, FluidStackData fluid) {
     }
 
-    public FermentationRecipe(ItemStack result, Ingredient input, Optional<FluidStackData> fluid, Optional<FluidStackData> resultFluid, int processTime) {
-        this(result, createSingleList(input), fluid, resultFluid, processTime);
-    }
-
-    private static NonNullList<Ingredient> createSingleList(Ingredient input) {
-        NonNullList<Ingredient> list = NonNullList.create();
-        if (input != null && !input.isEmpty()) {
-            list.add(input);
+    public record ItemOutput(ItemStack stack, List<String> scaleWith) {
+        public ItemOutput {
+            scaleWith = List.copyOf(scaleWith);
         }
-        return list;
+    }
+
+    public record FluidOutput(FluidStackData fluid, List<String> scaleWith) {
+        public FluidOutput {
+            scaleWith = List.copyOf(scaleWith);
+        }
+    }
+
+    private final List<ItemInput> itemInputs;
+    private final Optional<FluidInput> fluidInput;
+    private final Optional<ItemOutput> itemOutput;
+    private final Optional<FluidOutput> fluidOutput;
+    private final int fermentationTime;
+    private final NonNullList<Ingredient> expandedIngredients;
+    private final Set<String> scaledKeys;
+
+    public FermentationRecipe(
+            List<ItemInput> itemInputs,
+            Optional<FluidInput> fluidInput,
+            Optional<ItemOutput> itemOutput,
+            Optional<FluidOutput> fluidOutput,
+            int fermentationTime
+    ) {
+        this.itemInputs = List.copyOf(itemInputs);
+        this.fluidInput = fluidInput.filter(in -> !in.fluid().isEmpty());
+        this.itemOutput = itemOutput.filter(out -> !out.stack().isEmpty());
+        this.fluidOutput = fluidOutput.filter(out -> !out.fluid().isEmpty());
+        this.fermentationTime = fermentationTime;
+
+        NonNullList<Ingredient> expanded = NonNullList.create();
+        for (ItemInput input : this.itemInputs) {
+            if (!input.ingredient().isEmpty()) {
+                for (int i = 0; i < input.count(); i++) {
+                    expanded.add(input.ingredient());
+                }
+            }
+        }
+        this.expandedIngredients = expanded;
+
+        Set<String> keys = new HashSet<>();
+        this.itemOutput.ifPresent(out -> keys.addAll(out.scaleWith()));
+        this.fluidOutput.ifPresent(out -> keys.addAll(out.scaleWith()));
+        this.scaledKeys = Set.copyOf(keys);
     }
 
     @Override
     public boolean matches(FermentationInput input, Level level) {
-        return getBatchSize(input) > 0;
-    }
-
-    public int getBatchSize(FermentationInput input) {
-        int ingredientCount = (int) ingredients.stream().filter(ingredient -> !ingredient.isEmpty()).count();
-        if (ingredientCount == 0) {
-            return 0;
+        if (itemInputs.isEmpty()) {
+            for (int i = 0; i < input.size(); i++) {
+                if (!input.getItem(i).isEmpty()) {
+                    return false;
+                }
+            }
+            return true;
         }
         StackedContents contents = new StackedContents();
-        int total = 0;
+        boolean hasAny = false;
         for (int i = 0; i < input.size(); i++) {
             ItemStack stack = input.getItem(i);
-            total += stack.getCount();
+            if (stack.isEmpty()) {
+                continue;
+            }
+            if (!matchesAnyIngredient(stack)) {
+                return false;
+            }
+            hasAny = true;
             contents.accountStack(stack);
         }
-        if (total == 0 || total % ingredientCount != 0) {
-            return 0;
+        return hasAny && contents.canCraft(this, null, 1);
+    }
+
+    private boolean matchesAnyIngredient(ItemStack stack) {
+        for (ItemInput input : itemInputs) {
+            if (!input.ingredient().isEmpty() && input.ingredient().test(stack)) {
+                return true;
+            }
         }
-        int batchSize = total / ingredientCount;
-        return contents.canCraft(this, null, batchSize) ? batchSize : 0;
+        return false;
     }
 
     @Override
     public ItemStack assemble(FermentationInput input, HolderLookup.Provider access) {
-        return output.copy();
+        return getOutput().copy();
     }
 
     @Override
@@ -81,7 +121,7 @@ public class FermentationRecipe implements Recipe<FermentationInput> {
 
     @Override
     public ItemStack getResultItem(HolderLookup.Provider access) {
-        return output;
+        return getOutput();
     }
 
     @Override
@@ -94,28 +134,44 @@ public class FermentationRecipe implements Recipe<FermentationInput> {
         return ModRecipes.FERMENTATION_RECIPE_TYPE.get();
     }
 
+    public List<ItemInput> getItemInputs() {
+        return itemInputs;
+    }
+
+    public Optional<FluidInput> getFluidInput() {
+        return fluidInput;
+    }
+
+    public Optional<ItemOutput> getItemOutput() {
+        return itemOutput;
+    }
+
+    public Optional<FluidOutput> getFluidOutput() {
+        return fluidOutput;
+    }
+
     public int getFermentationTime() {
         return fermentationTime;
     }
 
-    public FermentationEnvironment getEnvironment() {
-        return environment;
-    }
-
     public ItemStack getOutput() {
-        return output;
+        return itemOutput.map(ItemOutput::stack).orElse(ItemStack.EMPTY);
     }
 
-    public Optional<FluidStackData> getFluid() {
-        return fluid;
+    public boolean isInputScaled(Optional<String> key) {
+        return key.map(scaledKeys::contains).orElse(false);
     }
 
-    public Optional<FluidStackData> getResultFluid() {
-        return resultFluid;
+    public boolean isItemOutputScaled() {
+        return itemOutput.map(out -> !out.scaleWith().isEmpty()).orElse(false);
+    }
+
+    public boolean isFluidOutputScaled() {
+        return fluidOutput.map(out -> !out.scaleWith().isEmpty()).orElse(false);
     }
 
     @Override
     public NonNullList<Ingredient> getIngredients() {
-        return ingredients;
+        return expandedIngredients;
     }
 }

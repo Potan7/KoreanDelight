@@ -7,7 +7,6 @@ import com.potan.koreandelight.platform.RegistrationProvider;
 import com.potan.koreandelight.platform.Services;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemNameBlockItem;
 
@@ -22,20 +21,8 @@ public class ModItems {
     public static final Supplier<Item> LETTUCE_SEEDS = ITEMS.register("lettuce_seeds",
             () -> new ItemNameBlockItem(ModCropBlocks.LETTUCE_CROP.get(), new Item.Properties()));
 
-    // 간장 양동이
-    public static final Supplier<Item> SOY_SAUCE_BUCKET = ITEMS.register(
-            "soy_sauce_bucket",
-            () -> new BucketItem(ModFluids.SOURCE_SOY_SAUCE.get(), new Item.Properties().craftRemainder(net.minecraft.world.item.Items.BUCKET).stacksTo(1))
-    );
-
     public static final Supplier<Item> SOY_SAUCE_BOTTLE = ITEMS.register("soy_sauce_bottle",
             () -> new FluidBottleItem(ModFluids.SOURCE_SOY_SAUCE));
-
-    // 액젓 양동이
-    public static final Supplier<Item> FISH_SAUCE_BUCKET = ITEMS.register(
-            "fish_sauce_bucket",
-            () -> new BucketItem(ModFluids.SOURCE_FISH_SAUCE.get(), new Item.Properties().craftRemainder(net.minecraft.world.item.Items.BUCKET).stacksTo(1))
-    );
 
     public static final Supplier<Item> FISH_SAUCE_BOTTLE = ITEMS.register("fish_sauce_bottle",
             () -> new FluidBottleItem(ModFluids.SOURCE_FISH_SAUCE));

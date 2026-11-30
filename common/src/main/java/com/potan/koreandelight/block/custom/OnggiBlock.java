@@ -2,16 +2,16 @@ package com.potan.koreandelight.block.custom;
 
 import com.potan.koreandelight.block.ModBlockEntityTypes;
 import com.potan.koreandelight.block.blockentity.OnggiBlockEntity;
-import com.potan.koreandelight.menu.OnggiMenu;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -60,15 +60,21 @@ public class OnggiBlock extends Block implements EntityBlock {
             level.setBlock(pos, state.setValue(HAS_LID, hasLid), 3);
             if (hasLid) {
                 onggi.onLidClosed();
+            } else {
+                onggi.onLidOpened();
             }
-            level.playSound(null, pos, hasLid ? net.minecraft.sounds.SoundEvents.BARREL_CLOSE : net.minecraft.sounds.SoundEvents.BARREL_OPEN,
-                    net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 0.9F);
+            level.playSound(null, pos, hasLid ? SoundEvents.BARREL_CLOSE : SoundEvents.BARREL_OPEN,
+                    SoundSource.BLOCKS, 0.7F, 0.9F);
         } else if (!state.getValue(HAS_LID)) {
-            player.openMenu(new SimpleMenuProvider(
-                    (id, inventory, menuPlayer) -> new OnggiMenu(id, inventory, onggi),
-                    Component.translatable("block.koreandelight.onggi_block")));
+            ItemStack extracted = onggi.extractLastItem();
+            if (!extracted.isEmpty()) {
+                if (!player.getInventory().add(extracted)) {
+                    player.drop(extracted, false);
+                }
+                level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.6F, 1.0F);
+            }
         } else {
-            player.displayClientMessage(Component.translatable("block.koreandelight.onggi.lid_closed"), true);
+            level.playSound(null, pos, SoundEvents.DECORATED_POT_HIT, SoundSource.BLOCKS, 0.5F, 0.8F);
         }
         return InteractionResult.CONSUME;
     }
@@ -81,7 +87,7 @@ public class OnggiBlock extends Block implements EntityBlock {
         // Consume failed interactions too, so buckets cannot spill beside a closed/full jar.
         if (state.getValue(HAS_LID)) {
             if (!level.isClientSide) {
-                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("block.koreandelight.onggi.lid_closed"), true);
+                level.playSound(null, pos, SoundEvents.DECORATED_POT_HIT, SoundSource.BLOCKS, 0.5F, 0.8F);
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
@@ -92,16 +98,16 @@ public class OnggiBlock extends Block implements EntityBlock {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
         if (OnggiBlockEntity.isFluidContainer(heldItem)) {
-            net.minecraft.world.SimpleContainer buckets = new net.minecraft.world.SimpleContainer(OnggiBlockEntity.TOTAL_SLOTS);
-            buckets.setItem(OnggiBlockEntity.BUCKET_IN_SLOT, heldItem.copyWithCount(1));
-            var result = OnggiBlockEntity.transferFluidContainer(buckets, onggi.getStoredFluid(), onggi.getStoredFluidAmount());
-            if (result != null && (result.fluid() != onggi.getStoredFluid() || result.amount() != onggi.getStoredFluidAmount())) {
-                onggi.setStoredFluid(result.fluid(), result.amount());
-                player.setItemInHand(hand, net.minecraft.world.item.ItemUtils.createFilledResult(heldItem, player,
-                        buckets.getItem(OnggiBlockEntity.BUCKET_OUT_SLOT)));
+            var interaction = onggi.interactFluid(heldItem);
+            if (interaction != null) {
+                player.setItemInHand(hand, ItemUtils.createFilledResult(heldItem, player, interaction.resultItem()));
+                level.playSound(null, pos, interaction.sound(), SoundSource.BLOCKS, 0.7F, 1.0F);
             }
-        } else if (onggi.insertItem(heldItem) && !player.isCreative()) {
-            heldItem.shrink(1);
+        } else if (onggi.insertItem(heldItem)) {
+            if (!player.isCreative()) {
+                heldItem.shrink(1);
+            }
+            level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.6F, 1.2F);
         }
         return ItemInteractionResult.CONSUME;
     }
@@ -117,9 +123,20 @@ public class OnggiBlock extends Block implements EntityBlock {
             BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity instanceof OnggiBlockEntity onggi) {
                 Containers.dropContents(level, pos, onggi.getInventory());
+                level.updateNeighbourForOutputSignal(pos, this);
             }
             super.onRemove(state, level, pos, newState, isMoving);
         }
+    }
+
+    @Override
+    public boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    @Override
+    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof OnggiBlockEntity onggi ? onggi.getComparatorSignal() : 0;
     }
 
     @Override

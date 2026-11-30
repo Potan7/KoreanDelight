@@ -5,12 +5,10 @@ import com.potan.koreandelight.block.custom.MejuBaseBlock;
 import com.potan.koreandelight.block.custom.MejuBlock;
 import com.potan.koreandelight.block.custom.OnggiBlock;
 import com.potan.koreandelight.block.custom.RiceBowlBlock;
-import com.potan.koreandelight.fluid.ModFluids;
 import com.potan.koreandelight.platform.RegistrationProvider;
 import com.potan.koreandelight.platform.Services;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
@@ -25,24 +23,6 @@ public class ModBlocks {
     public static final Supplier<Block> COOKED_RICE_BOWL = BLOCKS.register("cooked_rice_bowl",
             () -> new RiceBowlBlock(BlockBehaviour.Properties.of().noOcclusion().strength(0.2F).sound(SoundType.DECORATED_POT),
                     RiceBowlBlock.DEFAULT_SHAPE, RiceBowlBlock.DISH_SERVINGS));
-
-    // 간장 액체 블록
-    public static final Supplier<LiquidBlock> SOY_SAUCE_BLOCK = BLOCKS.register(
-            "soy_sauce_block",
-            () -> new com.potan.koreandelight.block.custom.ModLiquidBlock(
-                    ModFluids.SOURCE_SOY_SAUCE.get(),
-                    BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.WATER).noLootTable()
-            )
-    );
-
-    // 액젓 액체 블록
-    public static final Supplier<LiquidBlock> FISH_SAUCE_BLOCK = BLOCKS.register(
-            "fish_sauce_block",
-            () -> new com.potan.koreandelight.block.custom.ModLiquidBlock(
-                    ModFluids.SOURCE_FISH_SAUCE.get(),
-                    BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.WATER).noLootTable()
-            )
-    );
 
     public static final Supplier<Block> MORTAR = BLOCKS.register("mortar",
             () -> new com.potan.koreandelight.block.custom.MortarBlock(BlockBehaviour.Properties.of().noOcclusion().strength(2.0F).sound(SoundType.STONE)));

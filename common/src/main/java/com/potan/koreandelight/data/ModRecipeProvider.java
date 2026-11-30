@@ -61,18 +61,6 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_doenjang_block", has(ModFoodItems.DOENJANG_BLOCK_ITEM.get()))
                 .save(output, modRecipe("doenjang_from_block"));
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.SOY_SAUCE_BOTTLE.get(), 4)
-                .requires(ModItems.SOY_SAUCE_BUCKET.get())
-                .requires(Items.GLASS_BOTTLE, 4)
-                .unlockedBy("has_soy_sauce_bucket", has(ModItems.SOY_SAUCE_BUCKET.get()))
-                .save(output, modRecipe("soy_sauce_bottle_from_bucket"));
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.FISH_SAUCE_BOTTLE.get(), 4)
-                .requires(ModItems.FISH_SAUCE_BUCKET.get())
-                .requires(Items.GLASS_BOTTLE, 4)
-                .unlockedBy("has_fish_sauce_bucket", has(ModItems.FISH_SAUCE_BUCKET.get()))
-                .save(output, modRecipe("fish_sauce_bottle_from_bucket"));
-
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.MORTAR.get())
                 .pattern("S S").pattern("SSS").define('S', Items.STONE)
                 .unlockedBy("has_stone", has(Items.STONE)).save(output, modRecipe("mortar"));

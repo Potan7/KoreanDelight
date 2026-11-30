@@ -3,22 +3,23 @@ package com.potan.koreandelight.neoforge.event;
 import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.potan.koreandelight.Koreandelight;
+import com.potan.koreandelight.block.ModBlocks;
 import com.potan.koreandelight.fluid.BaseFluidType;
 import com.potan.koreandelight.fluid.ModFluidTypes;
 import com.potan.koreandelight.item.ModItems;
-import com.potan.koreandelight.client.screen.OnggiScreen;
-import com.potan.koreandelight.menu.ModMenus;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.model.DynamicFluidContainerModel;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
@@ -31,8 +32,9 @@ import org.joml.Vector3f;
 public class ClientModEventHandler {
 
     @SubscribeEvent
-    public static void registerScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
-        event.register(ModMenus.ONGGI.get(), OnggiScreen::new);
+    @SuppressWarnings("deprecation")
+    public static void onClientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> ItemBlockRenderTypes.setRenderLayer(ModBlocks.ONGGI_BLOCK.get(), RenderType.cutout()));
     }
 
     @SubscribeEvent
@@ -45,7 +47,6 @@ public class ClientModEventHandler {
 
     @SubscribeEvent
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
-        event.register(new DynamicFluidContainerModel.Colors(), ModItems.SOY_SAUCE_BUCKET.get(), ModItems.FISH_SAUCE_BUCKET.get());
         event.register((stack, tintIndex) -> tintIndex == 0 ? 0xFF412010 : -1, ModItems.SOY_SAUCE_BOTTLE.get());
         event.register((stack, tintIndex) -> tintIndex == 0 ? 0xFF964B18 : -1, ModItems.FISH_SAUCE_BOTTLE.get());
     }

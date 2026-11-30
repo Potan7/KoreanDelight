@@ -1,15 +1,14 @@
 package com.potan.koreandelight.fluid;
 
-import com.potan.koreandelight.block.ModBlocks;
-import com.potan.koreandelight.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.FlowingFluid;
@@ -66,8 +65,7 @@ public abstract class FishSauceFluid extends FlowingFluid {
 
     @Override
     protected BlockState createLegacyBlock(FluidState state) {
-        return ModBlocks.FISH_SAUCE_BLOCK.get().defaultBlockState()
-                .setValue(LiquidBlock.LEVEL, getLegacyLevel(state));
+        return Blocks.AIR.defaultBlockState();
     }
 
     @Override
@@ -77,7 +75,7 @@ public abstract class FishSauceFluid extends FlowingFluid {
 
     @Override
     public Item getBucket() {
-        return ModItems.FISH_SAUCE_BUCKET.get();
+        return Items.AIR;
     }
 
     @Override

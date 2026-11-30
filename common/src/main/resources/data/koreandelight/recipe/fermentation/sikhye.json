@@ -1,17 +1,30 @@
 {
   "type": "koreandelight:fermentation",
   "ingredients": [
-    { "tag": "koreandelight:cooked_rice" },
-    { "item": "minecraft:sugar" },
-    { "item": "minecraft:wheat" }
+    {
+      "key": "cooked_rice",
+      "ingredient": { "tag": "koreandelight:cooked_rice" },
+      "count": 1
+    },
+    {
+      "key": "sugar",
+      "ingredient": { "item": "minecraft:sugar" },
+      "count": 1
+    },
+    {
+      "key": "wheat",
+      "ingredient": { "item": "minecraft:wheat" },
+      "count": 1
+    }
   ],
   "fluid": {
     "fluid": "minecraft:water",
     "amount": 1000
   },
   "result": {
+    "id": "koreandelight:sikhye",
     "count": 1,
-    "id": "koreandelight:sikhye"
+    "scale_with": ["cooked_rice", "sugar", "wheat"]
   },
   "fermentation_time": 1200
 }

@@ -6,84 +6,60 @@ import com.potan.koreandelight.fluid.ModFluids;
 import com.potan.koreandelight.item.FluidBottleItem;
 import com.potan.koreandelight.item.ModFoodItems;
 import com.potan.koreandelight.item.ModItems;
-import com.potan.koreandelight.recipe.FermentationInput;
-import com.potan.koreandelight.recipe.FermentationEnvironment;
 import com.potan.koreandelight.recipe.FermentationRecipe;
 import com.potan.koreandelight.recipe.FluidStackData;
-import com.potan.koreandelight.recipe.ModRecipes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.BucketItem;
-import net.minecraft.world.item.MilkBucketItem;
-import net.minecraft.world.item.MobBucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.MilkBucketItem;
+import net.minecraft.world.item.MobBucketItem;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 public class OnggiBlockEntity extends BlockEntity {
     public static final int INGREDIENT_SLOTS = 4;
-    public static final int BUCKET_IN_SLOT = 4;
-    public static final int BUCKET_OUT_SLOT = 5;
-    public static final int TOTAL_SLOTS = 6;
+    public static final int TOTAL_SLOTS = INGREDIENT_SLOTS;
     public static final int MAX_INGREDIENT_STACK = 8;
+    public static final int MAX_MEJU_STACK = 4;
     public static final int BUCKET_VOLUME = 1000;
     public static final int BOTTLE_VOLUME = 250;
-    public static final int TANK_CAPACITY = 8 * BUCKET_VOLUME;
-    public static final int MENU_DATA_COUNT = 8;
+    public static final int TANK_CAPACITY = 4 * BUCKET_VOLUME;
 
-    public enum RecipeStatus {
-        EMPTY, NO_RECIPE, MISSING_INGREDIENTS, WRONG_RATIO,
-        WRONG_FLUID, TOO_LITTLE_FLUID, TOO_MUCH_FLUID, UNEXPECTED_FLUID, OUTPUT_FULL, READY
+    public record FluidInteraction(ItemStack resultItem, SoundEvent sound) {
     }
-
-    public final ContainerData menuData = new ContainerData() {
-        @Override
-        public int get(int index) {
-            return switch (index) {
-                case 0 -> (int) agingProgress;
-                case 1 -> maxProgress;
-                case 2 -> BuiltInRegistries.FLUID.getId(storedFluid);
-                case 3 -> storedFluidAmount;
-                case 4 -> getBlockState().getValue(OnggiBlock.HAS_LID) ? 1 : 0;
-                case 5 -> getRecipeStatus().ordinal();
-                case 6 -> environment.ordinal();
-                case 7 -> (int) (progressPerTick * 2);
-                default -> 0;
-            };
-        }
-
-        @Override
-        public void set(int index, int value) {
-        }
-
-        @Override
-        public int getCount() {
-            return MENU_DATA_COUNT;
-        }
-    };
 
     private final SimpleContainer inventory = new SimpleContainer(TOTAL_SLOTS) {
         @Override
@@ -91,7 +67,6 @@ public class OnggiBlockEntity extends BlockEntity {
             super.setChanged();
             if (!suppressInventoryUpdates) {
                 fermentation.invalidate();
-                containersDirty = true;
                 syncChanged();
             }
         }
@@ -101,15 +76,13 @@ public class OnggiBlockEntity extends BlockEntity {
     private Fluid storedFluid = Fluids.EMPTY;
     private int storedFluidAmount = 0;
 
-    private double agingProgress = 0;
+    private int agingProgress = 0;
     private int maxProgress = 0;
-    private FermentationEnvironment environment = FermentationEnvironment.ANY;
-    private double progressPerTick = 1.0;
     private final CachedFermentation fermentation = new CachedFermentation();
-    private boolean containersDirty = true;
     private boolean suppressInventoryUpdates;
     private boolean kimchiReady;
-    private long nextEnvironmentCheck = Long.MIN_VALUE;
+    private boolean completedParticlesPending;
+    private int lastComparatorSignal = 0;
 
     public OnggiBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntityTypes.ONGGI_BLOCK_ENTITY.get(), pos, state);
@@ -123,31 +96,23 @@ public class OnggiBlockEntity extends BlockEntity {
             return;
         }
 
-        handleFluidContainerSlots(jar);
         if (jar.kimchiReady) {
             return;
         }
         jar.refreshFermentation();
-        if (jar.fermentation.recipe != null && level.getGameTime() >= jar.nextEnvironmentCheck) {
-            jar.environment = jar.fermentation.recipe.getEnvironment();
-            jar.progressPerTick = switch (jar.environment) {
-                case ANY -> 1.0;
-                case SUNNY -> jar.environment.getProgressPerTick(level.isDay() && level.canSeeSky(pos), level.isDay(), 15);
-                case COOL -> jar.environment.getProgressPerTick(false, false, level.getMaxLocalRawBrightness(pos));
-            };
-            jar.nextEnvironmentCheck = level.getGameTime() + 20;
-        }
-        if (jar.fermentation.status != RecipeStatus.READY
-                || state.hasProperty(OnggiBlock.HAS_LID) && !state.getValue(OnggiBlock.HAS_LID)) {
+        if (!jar.fermentation.ready
+                || (state.hasProperty(OnggiBlock.HAS_LID) && !state.getValue(OnggiBlock.HAS_LID))) {
             return;
         }
 
-        boolean starting = jar.agingProgress == 0;
-        jar.agingProgress += jar.progressPerTick;
-        // Progress needs saving, but does not change comparator output or the visible inventory.
+        int prevStage = progressStage(jar.agingProgress, jar.maxProgress);
+        jar.agingProgress++;
+        // Progress needs saving, but only syncs across stage boundaries or completion.
         level.blockEntityChanged(pos);
+        jar.updateComparatorSignal();
         if (jar.agingProgress >= jar.maxProgress) {
             jar.kimchiReady = jar.fermentation.recipe.getOutput().is(ModFoodItems.KIMCHI.get());
+            jar.completedParticlesPending = true;
             jar.suppressInventoryUpdates = true;
             try {
                 jar.storedFluid = jar.fermentation.fluid.fluid();
@@ -159,36 +124,23 @@ public class OnggiBlockEntity extends BlockEntity {
                 jar.suppressInventoryUpdates = false;
             }
             jar.fermentation.invalidate();
-            jar.containersDirty = true;
             jar.resetProgress();
             jar.syncChanged();
-        } else if (starting) {
+            level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.7F, 1.0F);
+        } else if (progressStage(jar.agingProgress, jar.maxProgress) != prevStage) {
             jar.syncChanged();
         }
     }
 
-    private static void handleFluidContainerSlots(OnggiBlockEntity jar) {
-        if (!jar.containersDirty) {
-            return;
+    private static int progressStage(int progress, int max) {
+        if (progress <= 0 || max <= 0) {
+            return 0;
         }
-        jar.containersDirty = false;
-        FluidStackData result;
-        jar.suppressInventoryUpdates = true;
-        try {
-            result = transferFluidContainer(jar.inventory, jar.storedFluid, jar.storedFluidAmount);
-        } finally {
-            jar.suppressInventoryUpdates = false;
+        double ratio = (double) progress / max;
+        if (ratio < 0.5D) {
+            return 1;
         }
-        if (result != null) {
-            if (result.fluid() != jar.storedFluid || result.amount() != jar.storedFluidAmount) {
-                jar.storedFluid = result.fluid();
-                jar.storedFluidAmount = result.amount();
-                jar.resetProgress();
-            }
-            jar.fermentation.invalidate();
-            jar.containersDirty = !jar.inventory.getItem(BUCKET_IN_SLOT).isEmpty();
-            jar.syncChanged();
-        }
+        return ratio < 0.9D ? 2 : 3;
     }
 
     private void refreshFermentation() {
@@ -199,19 +151,28 @@ public class OnggiBlockEntity extends BlockEntity {
         if (!fermentation.update(level.getRecipeManager().getRecipes(), inventory, storedFluid, storedFluidAmount)) {
             return;
         }
-        if ((previous != null && previous != fermentation.recipe) || fermentation.status != RecipeStatus.READY) {
+        if ((previous != null && previous != fermentation.recipe) || !fermentation.ready) {
             resetProgress();
         }
-        if (fermentation.recipe != null) {
-            environment = fermentation.recipe.getEnvironment();
-        }
-        maxProgress = fermentation.status == RecipeStatus.READY ? fermentation.duration : 0;
-        nextEnvironmentCheck = Long.MIN_VALUE;
+        maxProgress = fermentation.ready ? fermentation.duration : 0;
+        updateComparatorSignal();
     }
 
-    private RecipeStatus getRecipeStatus() {
-        refreshFermentation();
-        return fermentation.status;
+    public int getComparatorSignal() {
+        if (maxProgress <= 0 || agingProgress <= 0) {
+            return 0;
+        }
+        return Mth.clamp(agingProgress * 15 / maxProgress, 0, 15);
+    }
+
+    private void updateComparatorSignal() {
+        int signal = getComparatorSignal();
+        if (signal != lastComparatorSignal) {
+            lastComparatorSignal = signal;
+            if (level != null && !level.isClientSide) {
+                level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+            }
+        }
     }
 
     // RecipeManager replaces this immutable collection on /reload; reference changes invalidate the plan.
@@ -219,7 +180,7 @@ public class OnggiBlockEntity extends BlockEntity {
         private Collection<RecipeHolder<?>> recipes;
         private boolean dirty = true;
         FermentationRecipe recipe;
-        RecipeStatus status = RecipeStatus.EMPTY;
+        boolean ready;
         SimpleContainer contents;
         FluidStackData fluid;
         int duration;
@@ -235,84 +196,36 @@ public class OnggiBlockEntity extends BlockEntity {
             recipes = snapshot;
             dirty = false;
             recipe = null;
+            ready = false;
             contents = null;
             fluid = null;
             duration = 0;
-            List<ItemStack> items = new ArrayList<>(INGREDIENT_SLOTS);
+            boolean hasItems = false;
             for (int slot = 0; slot < INGREDIENT_SLOTS; slot++) {
                 if (!inventory.getItem(slot).isEmpty()) {
-                    items.add(inventory.getItem(slot));
+                    hasItems = true;
+                    break;
                 }
             }
-            if (items.isEmpty()) {
-                status = RecipeStatus.EMPTY;
+            if (!hasItems && amount <= 0) {
                 return true;
             }
-            FermentationInput input = new FermentationInput(items);
-            status = RecipeStatus.NO_RECIPE;
             for (RecipeHolder<?> holder : snapshot) {
                 if (!(holder.value() instanceof FermentationRecipe candidate)) {
                     continue;
                 }
-                int batch = candidate.getBatchSize(input);
-                if (batch > 0) {
+                FermentationPlan plan = resolveFermentation(candidate, inventory, storedFluid, amount);
+                if (plan != null) {
                     recipe = candidate;
-                    status = checkRecipeStatus(candidate, inventory, storedFluid, amount, candidate.getOutput());
-                    if (status == RecipeStatus.READY) {
-                        contents = createFermentedContents(candidate, inventory, candidate.getOutput());
-                        fluid = createFermentedFluid(candidate, storedFluid, amount, batch);
-                        duration = getBatchTime(candidate.getFermentationTime(), batch);
-                    }
+                    ready = true;
+                    fluid = plan.fluid();
+                    contents = plan.contents();
+                    duration = candidate.getFermentationTime();
                     return true;
-                }
-                RecipeStatus reason = checkRecipeStatus(candidate, inventory, storedFluid, amount, candidate.getOutput());
-                if (reason == RecipeStatus.WRONG_RATIO
-                        || (reason == RecipeStatus.MISSING_INGREDIENTS && status != RecipeStatus.WRONG_RATIO)) {
-                    status = reason;
                 }
             }
             return true;
         }
-    }
-
-    static RecipeStatus checkRecipeStatus(FermentationRecipe recipe, SimpleContainer inventory,
-                                         Fluid fluid, int amount, ItemStack result) {
-        List<ItemStack> items = new ArrayList<>();
-        for (int i = 0; i < INGREDIENT_SLOTS; i++) {
-            if (!inventory.getItem(i).isEmpty()) {
-                items.add(inventory.getItem(i));
-            }
-        }
-        if (items.isEmpty()) {
-            return RecipeStatus.EMPTY;
-        }
-        int batchSize = recipe.getBatchSize(new FermentationInput(items));
-        if (batchSize == 0) {
-            var ingredients = recipe.getIngredients().stream().filter(ingredient -> !ingredient.isEmpty()).toList();
-            if (items.stream().anyMatch(stack -> ingredients.stream().noneMatch(ingredient -> ingredient.test(stack)))) {
-                return RecipeStatus.NO_RECIPE;
-            }
-            return ingredients.stream().anyMatch(ingredient -> items.stream().noneMatch(ingredient::test))
-                    ? RecipeStatus.MISSING_INGREDIENTS : RecipeStatus.WRONG_RATIO;
-        }
-        if (recipe.getFluid().isPresent()) {
-            FluidStackData required = recipe.getFluid().get();
-            long requiredAmount = (long) required.amount() * batchSize;
-            if (amount == 0) {
-                return RecipeStatus.TOO_LITTLE_FLUID;
-            }
-            if (!fluid.isSame(required.fluid())) {
-                return RecipeStatus.WRONG_FLUID;
-            }
-            if (amount != requiredAmount) {
-                return amount < requiredAmount ? RecipeStatus.TOO_LITTLE_FLUID : RecipeStatus.TOO_MUCH_FLUID;
-            }
-        } else if (amount != 0) {
-            return RecipeStatus.UNEXPECTED_FLUID;
-        }
-        return createFermentedFluid(recipe, fluid, amount, batchSize) == null
-                || createFermentedContents(recipe, inventory, result) == null
-                ? RecipeStatus.OUTPUT_FULL : RecipeStatus.READY;
     }
 
     public static boolean isBucketItem(ItemStack stack) {
@@ -329,7 +242,7 @@ public class OnggiBlockEntity extends BlockEntity {
         return stack.is(Items.POTION) && stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER);
     }
 
-    private static ItemStack filledBottle(Fluid fluid) {
+    public static ItemStack filledBottle(Fluid fluid) {
         if (fluid.isSame(Fluids.WATER)) {
             return PotionContents.createItemStack(Items.POTION, Potions.WATER);
         }
@@ -344,151 +257,441 @@ public class OnggiBlockEntity extends BlockEntity {
         return ItemStack.EMPTY;
     }
 
-    // Return null when output cannot accept the container; do not change the tank or input.
-    public static FluidStackData transferFluidContainer(SimpleContainer inventory, Fluid fluid, int amount) {
-        ItemStack input = inventory.getItem(BUCKET_IN_SLOT);
-        if (input.isEmpty() || !isFluidContainer(input)) {
+    /**
+     * Handles fluid container right-click interaction with the jar's internal tank.
+     * Supports any vanilla or modded BucketItem; bucket extraction requires the fluid to have a bucket item.
+     */
+    public @Nullable FluidInteraction interactFluid(ItemStack held) {
+        if (held.isEmpty() || !isFluidContainer(held)) {
             return null;
         }
-        ItemStack result = input.copyWithCount(1);
-        Fluid nextFluid = fluid;
-        int nextAmount = amount;
-        if (input.is(Items.GLASS_BOTTLE)) {
-            ItemStack bottle = amount >= BOTTLE_VOLUME ? filledBottle(fluid) : ItemStack.EMPTY;
+        if (held.is(Items.GLASS_BOTTLE)) {
+            ItemStack bottle = storedFluidAmount >= BOTTLE_VOLUME ? filledBottle(storedFluid) : ItemStack.EMPTY;
             if (!bottle.isEmpty()) {
-                result = bottle;
-                nextAmount = amount - BOTTLE_VOLUME;
-                nextFluid = nextAmount == 0 ? Fluids.EMPTY : fluid;
+                int nextAmount = storedFluidAmount - BOTTLE_VOLUME;
+                setStoredFluid(nextAmount == 0 ? Fluids.EMPTY : storedFluid, nextAmount);
+                return new FluidInteraction(bottle, SoundEvents.BOTTLE_FILL);
             }
-        } else if (input.getItem() instanceof FluidBottleItem || isWaterBottle(input)) {
-            Fluid bottleFluid = input.getItem() instanceof FluidBottleItem bottle ? bottle.getFluid() : Fluids.WATER;
-            if (amount + BOTTLE_VOLUME <= TANK_CAPACITY && (amount == 0 || fluid.isSame(bottleFluid))) {
-                result = new ItemStack(Items.GLASS_BOTTLE);
-                nextFluid = bottleFluid;
-                nextAmount = amount + BOTTLE_VOLUME;
-            }
-        } else if (input.is(Items.BUCKET)) {
-            if (amount >= BUCKET_VOLUME && fluid != Fluids.EMPTY && fluid.getBucket() != Items.AIR) {
-                result = new ItemStack(fluid.getBucket());
-                nextAmount = amount - BUCKET_VOLUME;
-                nextFluid = nextAmount == 0 ? Fluids.EMPTY : fluid;
-            }
-        } else if (input.getItem() instanceof BucketItem bucket
-                && !(bucket instanceof MobBucketItem) && !input.is(Items.POWDER_SNOW_BUCKET)
-                && bucket.content != Fluids.EMPTY && amount + BUCKET_VOLUME <= TANK_CAPACITY
-                && (amount == 0 || fluid.isSame(bucket.content))) {
-            result = new ItemStack(Items.BUCKET);
-            nextFluid = bucket.content;
-            nextAmount = amount + BUCKET_VOLUME;
-        }
-        ItemStack output = inventory.getItem(BUCKET_OUT_SLOT);
-        if (!output.isEmpty() && (!ItemStack.isSameItemSameComponents(output, result)
-                || output.getCount() + result.getCount() > output.getMaxStackSize())) {
             return null;
         }
-        input.shrink(1);
-        if (output.isEmpty()) {
-            inventory.setItem(BUCKET_OUT_SLOT, result);
-        } else {
-            output.grow(1);
+        if (held.getItem() instanceof FluidBottleItem || isWaterBottle(held)) {
+            Fluid bottleFluid = held.getItem() instanceof FluidBottleItem bottle ? bottle.getFluid() : Fluids.WATER;
+            if (storedFluidAmount + BOTTLE_VOLUME <= TANK_CAPACITY
+                    && (storedFluidAmount == 0 || storedFluid.isSame(bottleFluid))) {
+                setStoredFluid(bottleFluid, storedFluidAmount + BOTTLE_VOLUME);
+                return new FluidInteraction(new ItemStack(Items.GLASS_BOTTLE), SoundEvents.BOTTLE_EMPTY);
+            }
+            return null;
         }
-        return new FluidStackData(nextFluid, nextAmount);
+        if (held.is(Items.BUCKET)) {
+            if (storedFluidAmount >= BUCKET_VOLUME && storedFluid != Fluids.EMPTY && storedFluid.getBucket() != Items.AIR) {
+                ItemStack filledBucket = new ItemStack(storedFluid.getBucket());
+                int nextAmount = storedFluidAmount - BUCKET_VOLUME;
+                setStoredFluid(nextAmount == 0 ? Fluids.EMPTY : storedFluid, nextAmount);
+                return new FluidInteraction(filledBucket, SoundEvents.BUCKET_FILL);
+            }
+            return null;
+        }
+        if (held.getItem() instanceof BucketItem bucket
+                && !(bucket instanceof MobBucketItem)
+                && !held.is(Items.POWDER_SNOW_BUCKET)
+                && bucket.content != Fluids.EMPTY
+                && storedFluidAmount + BUCKET_VOLUME <= TANK_CAPACITY
+                && (storedFluidAmount == 0 || storedFluid.isSame(bucket.content))) {
+            setStoredFluid(bucket.content, storedFluidAmount + BUCKET_VOLUME);
+            return new FluidInteraction(new ItemStack(Items.BUCKET), SoundEvents.BUCKET_EMPTY);
+        }
+        return null;
     }
 
-    static SimpleContainer createFermentedContents(FermentationRecipe recipe, SimpleContainer inventory, ItemStack result) {
-        List<ItemStack> contents = new ArrayList<>();
-        for (int i = 0; i < INGREDIENT_SLOTS; i++) {
-            contents.add(inventory.getItem(i));
-        }
-        int batchSize = recipe.getBatchSize(new FermentationInput(contents));
-        if (batchSize < 1) {
-            return null;
-        }
-        SimpleContainer transformed = new SimpleContainer(INGREDIENT_SLOTS);
-        int stackLimit = result.isEmpty() ? 64 : Math.min(result.getMaxStackSize(), transformed.getMaxStackSize());
-        long remaining = (long) result.getCount() * batchSize;
-        if (remaining > (long) stackLimit * INGREDIENT_SLOTS) {
-            return null;
-        }
-        for (int slot = 0; remaining > 0; slot++) {
-            int count = (int) Math.min(remaining, stackLimit);
-            transformed.setItem(slot, result.copyWithCount(count));
-            remaining -= count;
-        }
-        // Containers are returned with the result, or the whole transaction waits for room.
-        for (int slot = 0; slot < INGREDIENT_SLOTS; slot++) {
-            ItemStack input = inventory.getItem(slot);
-            if (input.isEmpty()) {
-                continue;
-            }
-            ItemStack remainder = input.getCraftingRemainingItem();
-            if (remainder.isEmpty()) {
-                continue;
-            }
-            long count = (long) remainder.getCount() * input.getCount();
-            while (count > 0) {
-                int portion = (int) Math.min(count, remainder.getMaxStackSize());
-                if (!transformed.addItem(remainder.copyWithCount(portion)).isEmpty()) {
-                    return null;
-                }
-                count -= portion;
-            }
-        }
-        return transformed;
+    record FermentationPlan(SimpleContainer contents, FluidStackData fluid) {
     }
 
-    static FluidStackData createFermentedFluid(FermentationRecipe recipe, Fluid fluid, int amount, int batchSize) {
-        if (batchSize < 1) {
-            return null;
-        }
-        if (recipe.getFluid().isPresent()) {
-            FluidStackData required = recipe.getFluid().get();
-            if (!fluid.isSame(required.fluid()) || amount != (long) required.amount() * batchSize) {
+    private record RemainderEntry(ItemStack stack, long count) {
+    }
+
+    private record ConsumedItems(SimpleContainer remaining, List<RemainderEntry> remainders) {
+    }
+
+    static @Nullable FermentationPlan resolveFermentation(
+            FermentationRecipe recipe,
+            SimpleContainer inventory,
+            Fluid storedFluid,
+            int storedFluidAmount
+    ) {
+        Optional<FermentationRecipe.FluidInput> fluidInput = recipe.getFluidInput();
+        if (fluidInput.isPresent()) {
+            FluidStackData req = fluidInput.get().fluid();
+            if (!storedFluid.isSame(req.fluid()) || storedFluidAmount < req.amount()) {
                 return null;
             }
-        } else if (amount != 0) {
+        } else if (storedFluidAmount != 0) {
             return null;
         }
-        if (recipe.getResultFluid().isEmpty()) {
-            return new FluidStackData(Fluids.EMPTY, 0);
+
+        List<FermentationRecipe.ItemInput> itemInputs = recipe.getItemInputs();
+        if (!validateItemsMatchRecipe(inventory, itemInputs)) {
+            return null;
         }
-        FluidStackData result = recipe.getResultFluid().get();
-        long outputAmount = (long) result.amount() * batchSize;
-        return outputAmount <= TANK_CAPACITY ? new FluidStackData(result.fluid(), (int) outputAmount) : null;
+
+        Optional<FermentationRecipe.ItemOutput> itemOutput = recipe.getItemOutput();
+        Optional<FermentationRecipe.FluidOutput> fluidOutput = recipe.getFluidOutput();
+        Optional<String> fluidKey = fluidInput.flatMap(FermentationRecipe.FluidInput::key);
+        List<String> itemScaleKeys = itemOutput.map(FermentationRecipe.ItemOutput::scaleWith).orElse(List.of());
+        List<String> fluidScaleKeys = fluidOutput.map(FermentationRecipe.FluidOutput::scaleWith).orElse(List.of());
+        Set<String> itemScaleSet = Set.copyOf(itemScaleKeys);
+        Set<String> fluidScaleSet = Set.copyOf(fluidScaleKeys);
+
+        boolean sharedScale = !itemScaleSet.isEmpty() && !fluidScaleSet.isEmpty() && itemScaleSet.equals(fluidScaleSet);
+        boolean proportionalFluid = !sharedScale && fluidOutput.isPresent()
+                && fluidScaleKeys.size() == 1 && fluidKey.isPresent() && fluidScaleKeys.getFirst().equals(fluidKey.get());
+
+        if (sharedScale) {
+            int max = maxScale(itemScaleSet, itemInputs, fluidInput, inventory, storedFluidAmount);
+            if (fluidOutput.isPresent()) {
+                max = Math.min(max, TANK_CAPACITY / fluidOutput.get().fluid().amount());
+            }
+            for (int scale = max; scale >= 1; scale--) {
+                FermentationPlan plan = tryBuildPlan(
+                        recipe, inventory, storedFluid, storedFluidAmount,
+                        itemScaleSet, fluidScaleSet, fluidKey, scale, scale, false
+                );
+                if (plan != null) {
+                    return plan;
+                }
+            }
+            return null;
+        }
+
+        int itemMin = itemOutput.isPresent() ? 1 : 0;
+        int itemMax = 0;
+        if (itemOutput.isPresent()) {
+            itemMax = itemScaleSet.isEmpty() ? 1 : maxScale(itemScaleSet, itemInputs, fluidInput, inventory, storedFluidAmount);
+            if (itemMax < 1) {
+                return null;
+            }
+        }
+
+        int fluidMin = fluidOutput.isPresent() ? 1 : 0;
+        int fluidMax = 0;
+        if (fluidOutput.isPresent()) {
+            if (proportionalFluid || fluidScaleSet.isEmpty()) {
+                fluidMax = 1;
+            } else {
+                fluidMax = Math.min(
+                        maxScale(fluidScaleSet, itemInputs, fluidInput, inventory, storedFluidAmount),
+                        TANK_CAPACITY / fluidOutput.get().fluid().amount()
+                );
+                if (fluidMax < 1) {
+                    return null;
+                }
+            }
+        }
+
+        for (int itemScale = itemMax; itemScale >= itemMin; itemScale--) {
+            for (int fluidScale = fluidMax; fluidScale >= fluidMin; fluidScale--) {
+                FermentationPlan plan = tryBuildPlan(
+                        recipe, inventory, storedFluid, storedFluidAmount,
+                        itemScaleSet, fluidScaleSet, fluidKey, itemScale, fluidScale, proportionalFluid
+                );
+                if (plan != null) {
+                    return plan;
+                }
+            }
+        }
+        return null;
     }
 
-    static int getBatchTime(int baseTime, int batchSize) {
-        return (int) Math.min(Integer.MAX_VALUE, ((long) baseTime * (3L * batchSize + 1) + 3) / 4);
+    private static boolean validateItemsMatchRecipe(SimpleContainer inventory, List<FermentationRecipe.ItemInput> itemInputs) {
+        if (itemInputs.isEmpty()) {
+            for (int slot = 0; slot < INGREDIENT_SLOTS; slot++) {
+                if (!inventory.getItem(slot).isEmpty()) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        boolean hasAny = false;
+        for (int slot = 0; slot < INGREDIENT_SLOTS; slot++) {
+            ItemStack stored = inventory.getItem(slot);
+            if (stored.isEmpty()) {
+                continue;
+            }
+            hasAny = true;
+            boolean matched = false;
+            for (FermentationRecipe.ItemInput input : itemInputs) {
+                if (input.ingredient().test(stored)) {
+                    matched = true;
+                    break;
+                }
+            }
+            if (!matched) {
+                return false;
+            }
+        }
+        return hasAny;
+    }
+
+    private static int maxScale(
+            Set<String> keys,
+            List<FermentationRecipe.ItemInput> itemInputs,
+            Optional<FermentationRecipe.FluidInput> fluidInput,
+            SimpleContainer inventory,
+            int storedFluidAmount
+    ) {
+        int max = Integer.MAX_VALUE;
+        Optional<String> fluidKey = fluidInput.flatMap(FermentationRecipe.FluidInput::key);
+        for (String key : keys) {
+            if (fluidKey.isPresent() && fluidKey.get().equals(key)) {
+                max = Math.min(max, storedFluidAmount / fluidInput.get().fluid().amount());
+                continue;
+            }
+            int keyMax = 0;
+            for (FermentationRecipe.ItemInput input : itemInputs) {
+                if (input.key().isPresent() && input.key().get().equals(key)) {
+                    keyMax = totalMatchingCount(inventory, input.ingredient()) / input.count();
+                    break;
+                }
+            }
+            max = Math.min(max, keyMax);
+        }
+        return Math.max(0, max);
+    }
+
+    private static int totalMatchingCount(SimpleContainer inventory, Ingredient ingredient) {
+        int total = 0;
+        for (int slot = 0; slot < INGREDIENT_SLOTS; slot++) {
+            ItemStack stored = inventory.getItem(slot);
+            if (!stored.isEmpty() && ingredient.test(stored)) {
+                total += stored.getCount();
+            }
+        }
+        return total;
+    }
+
+    private static @Nullable FermentationPlan tryBuildPlan(
+            FermentationRecipe recipe,
+            SimpleContainer inventory,
+            Fluid storedFluid,
+            int storedFluidAmount,
+            Set<String> itemScaleSet,
+            Set<String> fluidScaleSet,
+            Optional<String> fluidKey,
+            int itemScale,
+            int fluidScale,
+            boolean proportionalFluid
+    ) {
+        Optional<FermentationRecipe.FluidInput> fluidInput = recipe.getFluidInput();
+        Optional<FermentationRecipe.ItemOutput> itemOutput = recipe.getItemOutput();
+        Optional<FermentationRecipe.FluidOutput> fluidOutput = recipe.getFluidOutput();
+
+        int fluidConsumed = 0;
+        if (fluidInput.isPresent()) {
+            int reqAmount = fluidInput.get().fluid().amount();
+            if (proportionalFluid) {
+                fluidConsumed = storedFluidAmount;
+            } else if (fluidKey.isPresent() && itemScaleSet.contains(fluidKey.get())) {
+                fluidConsumed = itemScale * reqAmount;
+            } else if (fluidKey.isPresent() && fluidScaleSet.contains(fluidKey.get())) {
+                fluidConsumed = fluidScale * reqAmount;
+            } else {
+                fluidConsumed = reqAmount;
+            }
+        }
+        int remainingInputFluid = storedFluidAmount - fluidConsumed;
+        if (remainingInputFluid < 0) {
+            return null;
+        }
+
+        FluidStackData resultFluid;
+        if (fluidOutput.isPresent()) {
+            FermentationRecipe.FluidOutput fo = fluidOutput.get();
+            long produced = proportionalFluid
+                    ? (long) storedFluidAmount * fo.fluid().amount() / fluidInput.get().fluid().amount()
+                    : (long) fo.fluid().amount() * fluidScale;
+            if (produced <= 0 || produced > TANK_CAPACITY) {
+                return null;
+            }
+            if (remainingInputFluid == 0) {
+                resultFluid = new FluidStackData(fo.fluid().fluid(), (int) produced);
+            } else if (storedFluid.isSame(fo.fluid().fluid()) && remainingInputFluid + produced <= TANK_CAPACITY) {
+                resultFluid = new FluidStackData(fo.fluid().fluid(), remainingInputFluid + (int) produced);
+            } else {
+                return null;
+            }
+        } else {
+            resultFluid = remainingInputFluid > 0
+                    ? new FluidStackData(storedFluid, remainingInputFluid)
+                    : new FluidStackData(Fluids.EMPTY, 0);
+        }
+
+        List<FermentationRecipe.ItemInput> itemInputs = recipe.getItemInputs();
+        int[] needed = new int[itemInputs.size()];
+        for (int i = 0; i < itemInputs.size(); i++) {
+            FermentationRecipe.ItemInput input = itemInputs.get(i);
+            long multiplier = 1;
+            if (input.key().isPresent()) {
+                String key = input.key().get();
+                if (itemScaleSet.contains(key)) {
+                    multiplier = itemScale;
+                } else if (fluidScaleSet.contains(key)) {
+                    multiplier = fluidScale;
+                }
+            }
+            long totalNeeded = (long) input.count() * multiplier;
+            if (totalNeeded <= 0 || totalNeeded > INGREDIENT_SLOTS * 64L) {
+                return null;
+            }
+            needed[i] = (int) totalNeeded;
+        }
+
+        ConsumedItems consumed = tryConsumeItems(inventory, itemInputs, needed);
+        if (consumed == null) {
+            return null;
+        }
+        SimpleContainer resultContents = consumed.remaining();
+        if (itemOutput.isPresent()) {
+            ItemStack outTemplate = itemOutput.get().stack();
+            if (!addStacks(resultContents, outTemplate, (long) outTemplate.getCount() * itemScale)) {
+                return null;
+            }
+        }
+        for (RemainderEntry entry : consumed.remainders()) {
+            if (!addStacks(resultContents, entry.stack(), entry.count())) {
+                return null;
+            }
+        }
+        return new FermentationPlan(resultContents, resultFluid);
+    }
+
+    private static @Nullable ConsumedItems tryConsumeItems(
+            SimpleContainer inventory,
+            List<FermentationRecipe.ItemInput> itemInputs,
+            int[] needed
+    ) {
+        SimpleContainer copy = new SimpleContainer(INGREDIENT_SLOTS);
+        for (int slot = 0; slot < INGREDIENT_SLOTS; slot++) {
+            copy.setItem(slot, inventory.getItem(slot).copy());
+        }
+        List<RemainderEntry> remainders = new ArrayList<>();
+        if (!consumeRequiredItems(copy, itemInputs, needed, 0, remainders)) {
+            return null;
+        }
+        return new ConsumedItems(copy, remainders);
+    }
+
+    private static boolean consumeRequiredItems(
+            SimpleContainer container,
+            List<FermentationRecipe.ItemInput> itemInputs,
+            int[] needed,
+            int index,
+            List<RemainderEntry> remainders
+    ) {
+        if (index == itemInputs.size()) {
+            return true;
+        }
+        return consumeAmount(container, itemInputs, needed, index, 0, needed[index], remainders);
+    }
+
+    private static boolean consumeAmount(
+            SimpleContainer container,
+            List<FermentationRecipe.ItemInput> itemInputs,
+            int[] needed,
+            int index,
+            int startSlot,
+            int remaining,
+            List<RemainderEntry> remainders
+    ) {
+        if (remaining == 0) {
+            return consumeRequiredItems(container, itemInputs, needed, index + 1, remainders);
+        }
+        Ingredient ingredient = itemInputs.get(index).ingredient();
+        for (int slot = startSlot; slot < INGREDIENT_SLOTS; slot++) {
+            ItemStack stored = container.getItem(slot);
+            if (stored.isEmpty() || !ingredient.test(stored)) {
+                continue;
+            }
+            int maxTake = Math.min(stored.getCount(), remaining);
+            int minTake = matchesLaterInput(stored, itemInputs, index + 1) ? 1 : maxTake;
+            ItemStack previous = stored.copy();
+            ItemStack remainder = stored.getCraftingRemainingItem();
+            for (int take = maxTake; take >= minTake; take--) {
+                container.setItem(slot, previous.copy());
+                ItemStack working = container.getItem(slot);
+                working.shrink(take);
+                if (working.isEmpty()) {
+                    container.setItem(slot, ItemStack.EMPTY);
+                }
+                int prevRemainders = remainders.size();
+                if (!remainder.isEmpty()) {
+                    remainders.add(new RemainderEntry(remainder.copy(), (long) remainder.getCount() * take));
+                }
+                if (consumeAmount(container, itemInputs, needed, index, slot + 1, remaining - take, remainders)) {
+                    return true;
+                }
+                while (remainders.size() > prevRemainders) {
+                    remainders.removeLast();
+                }
+            }
+            container.setItem(slot, previous);
+        }
+        return false;
+    }
+
+    private static boolean matchesLaterInput(ItemStack stack, List<FermentationRecipe.ItemInput> itemInputs, int fromIndex) {
+        for (int i = fromIndex; i < itemInputs.size(); i++) {
+            if (itemInputs.get(i).ingredient().test(stack)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean addStacks(SimpleContainer container, ItemStack template, long totalCount) {
+        if (totalCount <= 0) {
+            return true;
+        }
+        int stackLimit = Math.min(template.getMaxStackSize(), container.getMaxStackSize());
+        long remaining = totalCount;
+        while (remaining > 0) {
+            int portion = (int) Math.min(remaining, stackLimit);
+            if (!container.addItem(template.copyWithCount(portion)).isEmpty()) {
+                return false;
+            }
+            remaining -= portion;
+        }
+        return true;
     }
 
     private void spawnParticles(Level level, BlockPos pos) {
-        if (agingProgress <= 0 || maxProgress <= 0) return;
+        if (agingProgress <= 0 || maxProgress <= 0) {
+            return;
+        }
         double progressRatio = (double) agingProgress / maxProgress;
         RandomSource random = level.getRandom();
 
         if (random.nextFloat() < 0.2F + (progressRatio * 0.3F)) {
             double x = pos.getX() + 0.3D + random.nextDouble() * 0.4D;
-            double y = pos.getY() + 0.95D + random.nextDouble() * 0.25D;
+            double y = pos.getY() + 0.98D + random.nextDouble() * 0.2D;
             double z = pos.getZ() + 0.3D + random.nextDouble() * 0.4D;
 
-            if (progressRatio < 0.5) {
-                level.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE, x, y, z, 0.0D, 0.02D, 0.0D);
-            } else if (progressRatio < 0.9) {
-                level.addParticle(net.minecraft.core.particles.ParticleTypes.EFFECT, x, y, z, 0.0D, 0.05D, 0.0D);
+            if (progressRatio < 0.5D) {
+                level.addParticle(ParticleTypes.SMOKE, x, y, z, 0.0D, 0.02D, 0.0D);
+            } else if (progressRatio < 0.9D) {
+                level.addParticle(ParticleTypes.EFFECT, x, y, z, 0.0D, 0.05D, 0.0D);
             } else {
-                level.addParticle(net.minecraft.core.particles.ParticleTypes.BUBBLE_POP, x, y, z, 0.0D, 0.08D, 0.0D);
+                level.addParticle(ParticleTypes.BUBBLE_POP, x, y, z, 0.0D, 0.08D, 0.0D);
             }
         }
     }
 
     private void resetProgress() {
-        environment = FermentationEnvironment.ANY;
-        progressPerTick = 1.0;
         if (agingProgress != 0 || maxProgress != 0) {
             agingProgress = 0;
             maxProgress = 0;
             setChanged();
         }
+        updateComparatorSignal();
     }
 
     private void syncChanged() {
@@ -505,12 +708,25 @@ public class OnggiBlockEntity extends BlockEntity {
         }
     }
 
+    public void onLidOpened() {
+        if (completedParticlesPending) {
+            completedParticlesPending = false;
+            setChanged();
+            if (level instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                        worldPosition.getX() + 0.5D, worldPosition.getY() + 1.05D, worldPosition.getZ() + 0.5D,
+                        8, 0.25D, 0.12D, 0.25D, 0.02D);
+            }
+        }
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.putDouble("aging_progress", this.agingProgress);
+        tag.putInt("aging_progress", this.agingProgress);
         tag.putInt("max_progress", this.maxProgress);
         tag.putBoolean("kimchi_ready", kimchiReady);
+        tag.putBoolean("completed_particles_pending", completedParticlesPending);
 
         // 1.21.1 사양: 유체 NBT 상태 저장
         if (this.storedFluid != Fluids.EMPTY) {
@@ -528,15 +744,15 @@ public class OnggiBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        // Numeric NBT conversion also reads the integer progress saved by older versions.
-        this.agingProgress = tag.getDouble("aging_progress");
+        this.agingProgress = tag.getInt("aging_progress");
         this.maxProgress = tag.getInt("max_progress");
         kimchiReady = tag.getBoolean("kimchi_ready");
+        completedParticlesPending = tag.getBoolean("completed_particles_pending");
 
         // 1.21.1 사양: 유체 NBT 상태 로드
         if (tag.contains("stored_fluid")) {
             this.storedFluid = BuiltInRegistries.FLUID.get(
-                net.minecraft.resources.ResourceLocation.parse(tag.getString("stored_fluid"))
+                    ResourceLocation.parse(tag.getString("stored_fluid"))
             );
         } else {
             this.storedFluid = Fluids.EMPTY;
@@ -554,8 +770,7 @@ public class OnggiBlockEntity extends BlockEntity {
             suppressInventoryUpdates = false;
         }
         fermentation.invalidate();
-        containersDirty = true;
-        nextEnvironmentCheck = Long.MIN_VALUE;
+        lastComparatorSignal = getComparatorSignal();
     }
 
     @Override
@@ -572,29 +787,60 @@ public class OnggiBlockEntity extends BlockEntity {
         return inventory;
     }
 
-    public void ingredientsChanged() {
-        resetProgress();
-        inventory.setChanged();
-    }
-
     public boolean insertItem(ItemStack stack) {
         if (!insertItem(inventory, stack)) {
             return false;
         }
+        completedParticlesPending = false;
         resetProgress();
         inventory.setChanged();
         return true;
+    }
+
+    public ItemStack extractLastItem() {
+        for (int i = INGREDIENT_SLOTS - 1; i >= 0; i--) {
+            ItemStack stored = inventory.getItem(i);
+            if (!stored.isEmpty()) {
+                ItemStack extracted = stored.copy();
+                inventory.setItem(i, ItemStack.EMPTY);
+                completedParticlesPending = false;
+                resetProgress();
+                inventory.setChanged();
+                return extracted;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    public static boolean isMejuItem(ItemStack stack) {
+        return stack.is(ModItems.MEJU_BLOCK_ITEM.get())
+                || stack.is(ModItems.FERMENTED_MEJU.get())
+                || stack.is(ModFoodItems.DOENJANG_BLOCK_ITEM.get());
     }
 
     static boolean insertItem(SimpleContainer inventory, ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
         }
+        boolean meju = isMejuItem(stack);
+        if (meju) {
+            int mejuCount = 0;
+            for (int i = 0; i < INGREDIENT_SLOTS; i++) {
+                ItemStack stored = inventory.getItem(i);
+                if (isMejuItem(stored)) {
+                    mejuCount += stored.getCount();
+                }
+            }
+            if (mejuCount >= MAX_MEJU_STACK) {
+                return false;
+            }
+        }
+        int slotCap = meju ? MAX_MEJU_STACK : MAX_INGREDIENT_STACK;
         // Merge first, so repeated clicks do not occupy every ingredient slot.
         for (int i = 0; i < INGREDIENT_SLOTS; i++) {
             ItemStack stored = inventory.getItem(i);
             if (ItemStack.isSameItemSameComponents(stored, stack)
-                    && stored.getCount() < Math.min(stored.getMaxStackSize(), MAX_INGREDIENT_STACK)) {
+                    && stored.getCount() < Math.min(stored.getMaxStackSize(), slotCap)) {
                 stored.grow(1);
                 return true;
             }
@@ -619,13 +865,9 @@ public class OnggiBlockEntity extends BlockEntity {
     public void setStoredFluid(Fluid fluid, int amount) {
         this.storedFluid = fluid;
         this.storedFluidAmount = amount;
+        this.completedParticlesPending = false;
         fermentation.invalidate();
-        containersDirty = true;
-        nextEnvironmentCheck = Long.MIN_VALUE;
         resetProgress();
-        setChanged();
-        if (level != null && !level.isClientSide) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
-        }
+        syncChanged();
     }
 }
