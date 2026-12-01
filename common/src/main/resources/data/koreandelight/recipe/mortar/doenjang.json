@@ -1,0 +1,13 @@
+{
+  "type": "koreandelight:mortar",
+  "ingredient": {
+    "item": "koreandelight:doenjang_block"
+  },
+  "input_count": 1,
+  "max_input": 10,
+  "strikes": 8,
+  "result": {
+    "id": "koreandelight:doenjang",
+    "count": 6
+  }
+}

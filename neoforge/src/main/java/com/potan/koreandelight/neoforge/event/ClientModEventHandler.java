@@ -4,21 +4,27 @@ import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.potan.koreandelight.Koreandelight;
 import com.potan.koreandelight.block.ModBlocks;
+import com.potan.koreandelight.client.renderer.VegetableKimchiRenderer;
 import com.potan.koreandelight.fluid.BaseFluidType;
 import com.potan.koreandelight.fluid.ModFluidTypes;
+import com.potan.koreandelight.item.ModFoodItems;
 import com.potan.koreandelight.item.ModItems;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -53,7 +59,14 @@ public class ClientModEventHandler {
 
     @SubscribeEvent
     public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
-        for (var fluidType : java.util.List.of(ModFluidTypes.SOY_SAUCE_FLUID_TYPE.get(), ModFluidTypes.FISH_SAUCE_FLUID_TYPE.get())) {
+        event.registerItem(new IClientItemExtensions() {
+            @Override
+            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                return VegetableKimchiRenderer.getInstance();
+            }
+        }, ModFoodItems.VEGETABLE_KIMCHI.get());
+
+        for (var fluidType : java.util.List.of(ModFluidTypes.SOY_SAUCE_FLUID_TYPE.get(), ModFluidTypes.FISH_SAUCE_FLUID_TYPE.get(), ModFluidTypes.SIKHYE_FLUID_TYPE.get())) {
             if (!(fluidType instanceof BaseFluidType baseFluidType)) {
                 continue;
             }
@@ -90,5 +103,10 @@ public class ClientModEventHandler {
                 }
             }, baseFluidType);
         }
+    }
+
+    @SubscribeEvent
+    public static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener((ResourceManagerReloadListener) manager -> VegetableKimchiRenderer.clearCache());
     }
 }

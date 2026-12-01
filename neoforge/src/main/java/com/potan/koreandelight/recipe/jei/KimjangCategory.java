@@ -39,10 +39,10 @@ public class KimjangCategory implements IRecipeCategory<KimjangCategory.Recipe> 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, Recipe recipe, IFocusGroup focuses) {
         for (int i = 0; i < recipe.inputs().size(); i++) {
-            builder.addSlot(RecipeIngredientRole.INPUT, 6 + i * 18, 22).addItemStack(recipe.inputs().get(i));
+            builder.addSlot(RecipeIngredientRole.INPUT, 6 + i * 18, 22).addItemStacks(recipe.inputs().get(i));
         }
         for (int i = 0; i < recipe.outputs().size(); i++) {
-            builder.addSlot(RecipeIngredientRole.OUTPUT, 148 + i * 18, 22).addItemStack(recipe.outputs().get(i));
+            builder.addSlot(RecipeIngredientRole.OUTPUT, 148 + i * 18, 22).addItemStacks(recipe.outputs().get(i));
         }
     }
 
@@ -58,5 +58,5 @@ public class KimjangCategory implements IRecipeCategory<KimjangCategory.Recipe> 
         arrow.draw(graphics, 120, 22);
     }
 
-    public record Recipe(Component instruction, List<ItemStack> inputs, List<ItemStack> outputs) {}
+    public record Recipe(Component instruction, List<List<ItemStack>> inputs, List<List<ItemStack>> outputs) {}
 }

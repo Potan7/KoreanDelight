@@ -3,6 +3,8 @@ package com.potan.koreandelight.recipe.jei;
 import com.potan.koreandelight.Koreandelight;
 import com.potan.koreandelight.block.ModBlocks;
 import com.potan.koreandelight.block.blockentity.OnggiBlockEntity;
+import com.potan.koreandelight.item.ModFoodItems;
+import com.potan.koreandelight.item.VegetableKimchiItem;
 import com.potan.koreandelight.recipe.FermentationRecipe;
 import com.potan.koreandelight.recipe.FluidStackData;
 import mezz.jei.api.constants.VanillaTypes;
@@ -19,6 +21,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -66,20 +69,29 @@ public class FermentationCategory implements IRecipeCategory<FermentationRecipe>
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, FermentationRecipe recipe, IFocusGroup focuses) {
+        boolean dynamicVegetableKimchi = recipe.getItemOutput().isPresent()
+                && recipe.getItemOutput().get().stack().is(ModFoodItems.VEGETABLE_KIMCHI.get());
         List<FermentationRecipe.ItemInput> inputs = recipe.getItemInputs();
         int inputCount = inputs.size() + (recipe.getFluidInput().isPresent() ? 1 : 0);
         for (int i = 0; i < inputs.size(); i++) {
-            builder.addSlot(RecipeIngredientRole.INPUT, slotX(inputCount, i), 14)
-                    .addIngredients(inputs.get(i).ingredient());
+            var slotBuilder = builder.addSlot(RecipeIngredientRole.INPUT, slotX(inputCount, i), 14);
+            if (dynamicVegetableKimchi) {
+                slotBuilder.addItemStack(VegetableKimchiItem.create(Items.CARROT, 1, 1, 30, false));
+            } else {
+                slotBuilder.addIngredients(inputs.get(i).ingredient());
+            }
         }
         recipe.getFluidInput().ifPresent(fluid -> addFluidSlot(builder, RecipeIngredientRole.INPUT,
                 slotX(inputCount, inputs.size()), 14, fluid.fluid()));
 
         int itemOutputs = recipe.getItemOutput().isPresent() ? 1 : 0;
         int outputCount = itemOutputs + (recipe.getFluidOutput().isPresent() ? 1 : 0);
-        recipe.getItemOutput().ifPresent(out ->
-                builder.addSlot(RecipeIngredientRole.OUTPUT, slotX(outputCount, 0), 80)
-                        .addItemStack(out.stack().copyWithCount(1)));
+        recipe.getItemOutput().ifPresent(out -> {
+            ItemStack displayOut = dynamicVegetableKimchi
+                    ? VegetableKimchiItem.create(Items.CARROT, 1, 1, 30, true)
+                    : out.stack().copyWithCount(1);
+            builder.addSlot(RecipeIngredientRole.OUTPUT, slotX(outputCount, 0), 80).addItemStack(displayOut);
+        });
         recipe.getFluidOutput().ifPresent(fluid -> {
             addFluidSlot(builder, RecipeIngredientRole.OUTPUT, slotX(outputCount, itemOutputs), 80, fluid.fluid());
             ItemStack bottle = OnggiBlockEntity.filledBottle(fluid.fluid().fluid());

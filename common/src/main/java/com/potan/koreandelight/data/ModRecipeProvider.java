@@ -38,6 +38,10 @@ public class ModRecipeProvider extends RecipeProvider {
             Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(Koreandelight.MODID, "cooked_rice")
     );
+    private static final TagKey<Item> KIMCHI = TagKey.create(
+            Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(Koreandelight.MODID, "kimchi")
+    );
 
     public ModRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
         super(output, registries);
@@ -100,20 +104,18 @@ public class ModRecipeProvider extends RecipeProvider {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.RAW_KIMCHI_JEON.get())
                 .requires(Items.WHEAT)
                 .requires(Items.EGG)
-                .requires(ModFoodItems.KIMCHI.get())
+                .requires(KIMCHI)
                 .requires(ModItems.SOY_SAUCE_BOTTLE.get())
-                .unlockedBy("has_kimchi", has(ModFoodItems.KIMCHI.get()))
+                .unlockedBy("has_kimchi", has(KIMCHI))
                 .save(output, modRecipe("raw_kimchi_jeon"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.RAW_KIMCHI_JEON.get(), 2)
                 .requires(WHEAT_DOUGH)
                 .requires(Items.EGG)
-                .requires(ModFoodItems.KIMCHI.get())
+                .requires(KIMCHI)
                 .requires(ModItems.SOY_SAUCE_BOTTLE.get())
-                .unlockedBy("has_kimchi", has(ModFoodItems.KIMCHI.get()))
+                .unlockedBy("has_kimchi", has(KIMCHI))
                 .save(output, modRecipe("raw_kimchi_jeon_from_wheat_dough"));
-
-        cookFood(output, ModFoodItems.BEAN.get(), ModItems.BOILED_BEANS.get(), "bean", "boiled_beans");
 
         cookFood(output, ModItems.RAW_KIMCHI_JEON.get(), ModFoodItems.KIMCHI_JEON.get(), "raw_kimchi_jeon", "kimchi_jeon");
 

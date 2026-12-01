@@ -1,0 +1,50 @@
+{
+  "type": "koreandelight:kimjang",
+  "base": {
+    "ingredient": {
+      "item": "koreandelight:kimchi_cabbage"
+    },
+    "count": 16
+  },
+  "green_onion": {
+    "ingredient": {
+      "item": "koreandelight:green_onion"
+    },
+    "count": 1
+  },
+  "sugar": {
+    "ingredient": {
+      "item": "minecraft:sugar"
+    },
+    "count": 1
+  },
+  "fish_sauce": {
+    "ingredient": {
+      "item": "koreandelight:fish_sauce_bottle"
+    },
+    "count": 1
+  },
+  "pepper": {
+    "ingredient": {
+      "item": "koreandelight:red_pepper_powder"
+    },
+    "count": 2,
+    "max_tiers": 3
+  },
+  "garlic": {
+    "ingredient": {
+      "item": "koreandelight:minced_garlic"
+    },
+    "count": 2,
+    "max_tiers": 5,
+    "seconds_per_tier": 30
+  },
+  "max_batches": 4,
+  "mixes": 3,
+  "result": {
+    "id": "koreandelight:kimchi",
+    "count": 16
+  },
+  "dynamic_vegetable_kimchi": false,
+  "apply_spicy_data": true
+}

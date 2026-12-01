@@ -51,6 +51,22 @@ public class ModFluidTypes {
             )
     );
 
+    public static final Supplier<FluidType> SIKHYE_FLUID_TYPE = FLUID_TYPES.register(
+            "sikhye_fluid",
+            () -> new BaseFluidType(
+                    WATER_STILL,
+                    WATER_FLOW,
+                    WATER_OVERLAY,
+                    0xCCEDE4D3,
+                    new Vector3f(237.0F / 255.0F, 228.0F / 255.0F, 211.0F / 255.0F),
+                    FluidType.Properties.create()
+                            .density(1050)
+                            .viscosity(1200)
+                            .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                            .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
+            )
+    );
+
     public static void init() {
     }
 }

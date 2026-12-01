@@ -1,0 +1,13 @@
+{
+  "type": "koreandelight:mortar",
+  "ingredient": {
+    "item": "koreandelight:red_pepper"
+  },
+  "input_count": 2,
+  "max_input": 16,
+  "strikes": 8,
+  "result": {
+    "id": "koreandelight:red_pepper_powder",
+    "count": 3
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "koreandelight:mortar",
+  "ingredient": {
+    "id": "farmersdelight:wheat_dough"
+  },
+  "input_count": 1,
+  "max_input": 16,
+  "strikes": 8,
+  "result": {
+    "id": "koreandelight:tteok",
+    "count": 1
+  }
+}

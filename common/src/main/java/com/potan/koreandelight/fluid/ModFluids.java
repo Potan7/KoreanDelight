@@ -30,6 +30,15 @@ public class ModFluids {
             FishSauceFluid.Flowing::new
     );
 
+    // 식혜 액체 (공통 인터페이스)
+    public static final Supplier<FlowingFluid> SOURCE_SIKHYE = FLUIDS.register("sikhye_fluid",
+            SikhyeFluid.Source::new
+    );
+
+    public static final Supplier<FlowingFluid> FLOWING_SIKHYE = FLUIDS.register("flowing_sikhye_fluid",
+            SikhyeFluid.Flowing::new
+    );
+
     public static void init() {
         // 클래스 로딩을 위해 호출됩니다.
     }

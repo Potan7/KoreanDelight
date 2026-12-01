@@ -4,8 +4,13 @@ import com.potan.koreandelight.block.ModBlockEntityTypes;
 import com.potan.koreandelight.block.custom.OnggiBlock;
 import com.potan.koreandelight.fluid.ModFluids;
 import com.potan.koreandelight.item.FluidBottleItem;
+import com.potan.koreandelight.item.KimchiData;
+import com.potan.koreandelight.item.ModDataComponents;
 import com.potan.koreandelight.item.ModFoodItems;
+import com.potan.koreandelight.item.ModFoodProperties;
 import com.potan.koreandelight.item.ModItems;
+import com.potan.koreandelight.item.VegetableKimchiItem;
+import com.potan.koreandelight.mobeffect.ModEffects;
 import com.potan.koreandelight.recipe.FermentationRecipe;
 import com.potan.koreandelight.recipe.FluidStackData;
 import net.minecraft.core.BlockPos;
@@ -27,6 +32,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -52,16 +59,20 @@ import java.util.Set;
 public class OnggiBlockEntity extends BlockEntity {
     public static final int INGREDIENT_SLOTS = 4;
     public static final int TOTAL_SLOTS = INGREDIENT_SLOTS;
-    public static final int MAX_INGREDIENT_STACK = 8;
-    public static final int MAX_MEJU_STACK = 4;
+    public static final int MAX_INGREDIENT_STACK = 4;
     public static final int BUCKET_VOLUME = 1000;
     public static final int BOTTLE_VOLUME = 250;
-    public static final int TANK_CAPACITY = 4 * BUCKET_VOLUME;
+    public static final int TANK_CAPACITY = 16 * BUCKET_VOLUME;
 
     public record FluidInteraction(ItemStack resultItem, SoundEvent sound) {
     }
 
     private final SimpleContainer inventory = new SimpleContainer(TOTAL_SLOTS) {
+        @Override
+        public int getMaxStackSize() {
+            return MAX_INGREDIENT_STACK;
+        }
+
         @Override
         public void setChanged() {
             super.setChanged();
@@ -72,7 +83,7 @@ public class OnggiBlockEntity extends BlockEntity {
         }
     };
 
-    // 1.21.1 사양: 멀티로더 공통 모듈 레벨에서 플랫폼 독립적으로 유체 저장을 수행하기 위한 상태 변수
+    // 멀티로더 공통 모듈 레벨에서 플랫폼 독립적으로 유체 저장을 수행하기 위한 상태 변수
     private Fluid storedFluid = Fluids.EMPTY;
     private int storedFluidAmount = 0;
 
@@ -253,6 +264,9 @@ public class OnggiBlockEntity extends BlockEntity {
             if (fluid.isSame(ModFluids.SOURCE_FISH_SAUCE.get())) {
                 return new ItemStack(ModItems.FISH_SAUCE_BOTTLE.get());
             }
+            if (fluid.isSame(ModFluids.SOURCE_SIKHYE.get())) {
+                return new ItemStack(ModFoodItems.SIKHYE.get());
+            }
         }
         return ItemStack.EMPTY;
     }
@@ -310,7 +324,7 @@ public class OnggiBlockEntity extends BlockEntity {
     private record RemainderEntry(ItemStack stack, long count) {
     }
 
-    private record ConsumedItems(SimpleContainer remaining, List<RemainderEntry> remainders) {
+    private record ConsumedItems(SimpleContainer remaining, List<ItemStack> consumed, List<RemainderEntry> remainders) {
     }
 
     static @Nullable FermentationPlan resolveFermentation(
@@ -329,12 +343,14 @@ public class OnggiBlockEntity extends BlockEntity {
             return null;
         }
 
+        Optional<FermentationRecipe.ItemOutput> itemOutput = recipe.getItemOutput();
+        boolean rejectAgedVegetableKimchi = itemOutput.isPresent()
+                && itemOutput.get().stack().is(ModFoodItems.VEGETABLE_KIMCHI.get());
         List<FermentationRecipe.ItemInput> itemInputs = recipe.getItemInputs();
-        if (!validateItemsMatchRecipe(inventory, itemInputs)) {
+        if (!validateItemsMatchRecipe(inventory, itemInputs, rejectAgedVegetableKimchi)) {
             return null;
         }
 
-        Optional<FermentationRecipe.ItemOutput> itemOutput = recipe.getItemOutput();
         Optional<FermentationRecipe.FluidOutput> fluidOutput = recipe.getFluidOutput();
         Optional<String> fluidKey = fluidInput.flatMap(FermentationRecipe.FluidInput::key);
         List<String> itemScaleKeys = itemOutput.map(FermentationRecipe.ItemOutput::scaleWith).orElse(List.of());
@@ -402,7 +418,11 @@ public class OnggiBlockEntity extends BlockEntity {
         return null;
     }
 
-    private static boolean validateItemsMatchRecipe(SimpleContainer inventory, List<FermentationRecipe.ItemInput> itemInputs) {
+    private static boolean validateItemsMatchRecipe(
+            SimpleContainer inventory,
+            List<FermentationRecipe.ItemInput> itemInputs,
+            boolean rejectAgedVegetableKimchi
+    ) {
         if (itemInputs.isEmpty()) {
             for (int slot = 0; slot < INGREDIENT_SLOTS; slot++) {
                 if (!inventory.getItem(slot).isEmpty()) {
@@ -416,6 +436,11 @@ public class OnggiBlockEntity extends BlockEntity {
             ItemStack stored = inventory.getItem(slot);
             if (stored.isEmpty()) {
                 continue;
+            }
+            if (rejectAgedVegetableKimchi
+                    && stored.is(ModFoodItems.VEGETABLE_KIMCHI.get())
+                    && VegetableKimchiItem.isAged(stored)) {
+                return false;
             }
             hasAny = true;
             boolean matched = false;
@@ -552,7 +577,19 @@ public class OnggiBlockEntity extends BlockEntity {
         SimpleContainer resultContents = consumed.remaining();
         if (itemOutput.isPresent()) {
             ItemStack outTemplate = itemOutput.get().stack();
-            if (!addStacks(resultContents, outTemplate, (long) outTemplate.getCount() * itemScale)) {
+            if (outTemplate.is(ModFoodItems.VEGETABLE_KIMCHI.get())) {
+                for (ItemStack src : consumed.consumed()) {
+                    if (!addStacks(resultContents, VegetableKimchiItem.toAged(src), src.getCount())) {
+                        return null;
+                    }
+                }
+            } else if (outTemplate.is(ModFoodItems.AGED_KIMCHI.get())) {
+                for (ItemStack src : consumed.consumed()) {
+                    if (!addStacks(resultContents, upgradeAgedCabbageKimchi(src), src.getCount())) {
+                        return null;
+                    }
+                }
+            } else if (!addStacks(resultContents, outTemplate, (long) outTemplate.getCount() * itemScale)) {
                 return null;
             }
         }
@@ -564,20 +601,43 @@ public class OnggiBlockEntity extends BlockEntity {
         return new FermentationPlan(resultContents, resultFluid);
     }
 
+    private static ItemStack upgradeAgedCabbageKimchi(ItemStack freshStack) {
+        ItemStack result = new ItemStack(ModFoodItems.AGED_KIMCHI.get());
+        KimchiData data = freshStack.get(ModDataComponents.KIMCHI_DATA.get());
+        if (data != null) {
+            FoodProperties baseAged = ModFoodProperties.AGED_KIMCHI_FOOD;
+            int durationTicks = Mth.clamp(data.spicyDurationSeconds() * 20 * 2, 2400, 3000);
+            int amplifier = Mth.clamp(data.spicyLevel(), 0, KimjangBasinBlockEntity.MAX_SPICY_LEVEL - 1);
+            result.set(DataComponents.FOOD, new FoodProperties(
+                    baseAged.nutrition(), baseAged.saturation(), baseAged.canAlwaysEat(),
+                    baseAged.eatSeconds(), baseAged.usingConvertsTo(),
+                    List.of(new FoodProperties.PossibleEffect(
+                            () -> new MobEffectInstance(ModEffects.SPICY_HOLDER, durationTicks, amplifier), 1.0F))
+            ));
+        }
+        return result;
+    }
+
     private static @Nullable ConsumedItems tryConsumeItems(
             SimpleContainer inventory,
             List<FermentationRecipe.ItemInput> itemInputs,
             int[] needed
     ) {
-        SimpleContainer copy = new SimpleContainer(INGREDIENT_SLOTS);
+        SimpleContainer copy = new SimpleContainer(INGREDIENT_SLOTS) {
+            @Override
+            public int getMaxStackSize() {
+                return MAX_INGREDIENT_STACK;
+            }
+        };
         for (int slot = 0; slot < INGREDIENT_SLOTS; slot++) {
             copy.setItem(slot, inventory.getItem(slot).copy());
         }
+        List<ItemStack> consumed = new ArrayList<>();
         List<RemainderEntry> remainders = new ArrayList<>();
-        if (!consumeRequiredItems(copy, itemInputs, needed, 0, remainders)) {
+        if (!consumeRequiredItems(copy, itemInputs, needed, 0, consumed, remainders)) {
             return null;
         }
-        return new ConsumedItems(copy, remainders);
+        return new ConsumedItems(copy, consumed, remainders);
     }
 
     private static boolean consumeRequiredItems(
@@ -585,12 +645,13 @@ public class OnggiBlockEntity extends BlockEntity {
             List<FermentationRecipe.ItemInput> itemInputs,
             int[] needed,
             int index,
+            List<ItemStack> consumed,
             List<RemainderEntry> remainders
     ) {
         if (index == itemInputs.size()) {
             return true;
         }
-        return consumeAmount(container, itemInputs, needed, index, 0, needed[index], remainders);
+        return consumeAmount(container, itemInputs, needed, index, 0, needed[index], consumed, remainders);
     }
 
     private static boolean consumeAmount(
@@ -600,10 +661,11 @@ public class OnggiBlockEntity extends BlockEntity {
             int index,
             int startSlot,
             int remaining,
+            List<ItemStack> consumed,
             List<RemainderEntry> remainders
     ) {
         if (remaining == 0) {
-            return consumeRequiredItems(container, itemInputs, needed, index + 1, remainders);
+            return consumeRequiredItems(container, itemInputs, needed, index + 1, consumed, remainders);
         }
         Ingredient ingredient = itemInputs.get(index).ingredient();
         for (int slot = startSlot; slot < INGREDIENT_SLOTS; slot++) {
@@ -622,12 +684,17 @@ public class OnggiBlockEntity extends BlockEntity {
                 if (working.isEmpty()) {
                     container.setItem(slot, ItemStack.EMPTY);
                 }
+                int prevConsumed = consumed.size();
                 int prevRemainders = remainders.size();
+                consumed.add(previous.copyWithCount(take));
                 if (!remainder.isEmpty()) {
                     remainders.add(new RemainderEntry(remainder.copy(), (long) remainder.getCount() * take));
                 }
-                if (consumeAmount(container, itemInputs, needed, index, slot + 1, remaining - take, remainders)) {
+                if (consumeAmount(container, itemInputs, needed, index, slot + 1, remaining - take, consumed, remainders)) {
                     return true;
+                }
+                while (consumed.size() > prevConsumed) {
+                    consumed.removeLast();
                 }
                 while (remainders.size() > prevRemainders) {
                     remainders.removeLast();
@@ -812,35 +879,15 @@ public class OnggiBlockEntity extends BlockEntity {
         return ItemStack.EMPTY;
     }
 
-    public static boolean isMejuItem(ItemStack stack) {
-        return stack.is(ModItems.MEJU_BLOCK_ITEM.get())
-                || stack.is(ModItems.FERMENTED_MEJU.get())
-                || stack.is(ModFoodItems.DOENJANG_BLOCK_ITEM.get());
-    }
-
     static boolean insertItem(SimpleContainer inventory, ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
         }
-        boolean meju = isMejuItem(stack);
-        if (meju) {
-            int mejuCount = 0;
-            for (int i = 0; i < INGREDIENT_SLOTS; i++) {
-                ItemStack stored = inventory.getItem(i);
-                if (isMejuItem(stored)) {
-                    mejuCount += stored.getCount();
-                }
-            }
-            if (mejuCount >= MAX_MEJU_STACK) {
-                return false;
-            }
-        }
-        int slotCap = meju ? MAX_MEJU_STACK : MAX_INGREDIENT_STACK;
         // Merge first, so repeated clicks do not occupy every ingredient slot.
         for (int i = 0; i < INGREDIENT_SLOTS; i++) {
             ItemStack stored = inventory.getItem(i);
             if (ItemStack.isSameItemSameComponents(stored, stack)
-                    && stored.getCount() < Math.min(stored.getMaxStackSize(), slotCap)) {
+                    && stored.getCount() < Math.min(stored.getMaxStackSize(), MAX_INGREDIENT_STACK)) {
                 stored.grow(1);
                 return true;
             }

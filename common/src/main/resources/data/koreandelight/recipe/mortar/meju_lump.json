@@ -1,0 +1,13 @@
+{
+  "type": "koreandelight:mortar",
+  "ingredient": {
+    "item": "koreandelight:boiled_beans"
+  },
+  "input_count": 1,
+  "max_input": 16,
+  "strikes": 8,
+  "result": {
+    "id": "koreandelight:meju_lump",
+    "count": 1
+  }
+}

@@ -27,6 +27,30 @@ public class ModRecipes {
     public static final Supplier<RecipeSerializer<FermentationRecipe>> FERMENTATION_SERIALIZER =
             RECIPE_SERIALIZERS.register("fermentation", FermentationRecipeSerializer::new);
 
+    // 절구 레시피 타입 및 시리얼라이저 등록
+    public static final Supplier<RecipeType<MortarRecipe>> MORTAR_RECIPE_TYPE =
+            RECIPE_TYPES.register("mortar", () -> new RecipeType<>() {
+                @Override
+                public String toString() {
+                    return "koreandelight:mortar";
+                }
+            });
+
+    public static final Supplier<RecipeSerializer<MortarRecipe>> MORTAR_SERIALIZER =
+            RECIPE_SERIALIZERS.register("mortar", MortarRecipeSerializer::new);
+
+    // 김장 레시피 타입 및 시리얼라이저 등록
+    public static final Supplier<RecipeType<KimjangRecipe>> KIMJANG_RECIPE_TYPE =
+            RECIPE_TYPES.register("kimjang", () -> new RecipeType<>() {
+                @Override
+                public String toString() {
+                    return "koreandelight:kimjang";
+                }
+            });
+
+    public static final Supplier<RecipeSerializer<KimjangRecipe>> KIMJANG_SERIALIZER =
+            RECIPE_SERIALIZERS.register("kimjang", KimjangRecipeSerializer::new);
+
     public static void init() {
         // 클래스 로딩을 위해 호출됩니다.
     }

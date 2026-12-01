@@ -1,0 +1,13 @@
+{
+  "type": "koreandelight:mortar",
+  "ingredient": {
+    "item": "koreandelight:garlic"
+  },
+  "input_count": 2,
+  "max_input": 16,
+  "strikes": 8,
+  "result": {
+    "id": "koreandelight:minced_garlic",
+    "count": 3
+  }
+}

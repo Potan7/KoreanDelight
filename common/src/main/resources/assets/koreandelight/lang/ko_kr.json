@@ -1,5 +1,5 @@
 {
-  "block.koreandelight.kimjang_basin.ratio": "배추 %1$s · 대파 %2$s · 설탕 %3$s · 액젓 %4$s · 고춧가루 %5$s · 다진 마늘 %6$s (배추 4개당 대파·설탕·액젓 각 1, 고춧가루·마늘 각 2 이상)",
+  "block.koreandelight.kimjang_basin.ratio": "채소 %1$s · 대파 %2$s · 설탕 %3$s · 액젓 %4$s · 고춧가루 %5$s · 다진 마늘 %6$s (채소 16개당 대파·설탕·액젓 각 1, 고춧가루·마늘 각 2 이상)",
   "block.koreandelight.kimjang_basin": "김장 다라이",
   "block.koreandelight.kimjang_basin.mix": "빈손으로 우클릭해 버무리세요. (%1$s/%2$s)",
   "block.koreandelight.kimjang_basin.finished": "빈손으로 우클릭해 김치를 꺼내세요.",
@@ -33,6 +33,7 @@
   "item.koreandelight.soy_sauce_bottle": "간장 병",
   "fluid_type.koreandelight.fish_sauce_fluid": "액젓",
   "item.koreandelight.fish_sauce_bottle": "액젓 병",
+  "fluid_type.koreandelight.sikhye_fluid": "식혜",
   "item.koreandelight.meju_block": "메주",
   "block.koreandelight.meju_block": "메주",
   "item.koreandelight.fermented_meju_block": "발효된 메주",
@@ -64,5 +65,8 @@
   "item.koreandelight.kimchi_jjigae": "김치찌개",
   "item.koreandelight.doenjang_jjigae": "된장찌개",
   "item.koreandelight.kimchi_fried_rice": "김치볶음밥",
+  "item.koreandelight.vegetable_kimchi": "채소 김치",
+  "item.koreandelight.vegetable_kimchi.named": "%s 김치",
+  "item.koreandelight.vegetable_kimchi.aged": "묵은 %s 김치",
   "jei.koreandelight.info.meju_fermentation": "메주를 바닥에 놓거나 천장에 매달아 두면 시간이 지나면서 발효됩니다. 완전히 발효된 메주를 부수면 발효된 메주를 얻을 수 있습니다."
 }

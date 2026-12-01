@@ -21,52 +21,13 @@ public class ModCreativeTabs {
                     .icon(() -> new ItemStack(ModFoodItems.KIMCHI.get()))
                     .title(Component.translatable("creativetab.koreandelight"))
                     .displayItems((parameters, output) -> {
-                        // 아이템 및 블록 추가
-                        output.accept(ModItems.SOY_SAUCE_BOTTLE.get());
-                        output.accept(ModItems.FISH_SAUCE_BOTTLE.get());
-                        output.accept(ModItems.KIMCHI_CABBAGE_SEEDS.get());
-                        output.accept(ModItems.RED_PEPPER_SEEDS.get());
-                        output.accept(ModItems.GREEN_ONION_SEEDS.get());
-                        output.accept(ModItems.GARLIC.get());
-                        output.accept(ModItems.GOCHUJANG.get());
-                        output.accept(ModItems.MINCED_GARLIC.get());
-                        output.accept(ModItems.TTEOK.get());
-                        output.accept(ModItems.RAW_KIMCHI_JEON.get());
-                        output.accept(ModItems.RED_PEPPER_POWDER.get());
-                        output.accept(ModItems.MORTAR.get());
-                        output.accept(ModItems.KIMJANG_BASIN.get());
-                        output.accept(ModItems.BOILED_BEANS.get());
-                        output.accept(ModItems.MEJU_LUMP.get());
-                        output.accept(ModItems.ONGGI_BLOCK_ITEM.get());
-                        output.accept(ModItems.MEJU_BLOCK_ITEM.get());
-                        output.accept(ModItems.FERMENTED_MEJU.get());
-                        output.accept(ModItems.RICE_BOWL.get());
-                        output.accept(ModItems.LETTUCE_SEEDS.get());
-                        output.accept(ModFoodItems.LETTUCE.get());
-                        output.accept(ModFoodItems.SSAMJANG.get());
-
-                        // 음식류 추가
-                        output.accept(ModFoodItems.COOKED_RICE_BOWL.get());
-                        output.accept(ModFoodItems.KIMCHI_CABBAGE.get());
-                        output.accept(ModFoodItems.RED_PEPPER.get());
-                        output.accept(ModFoodItems.BEAN.get());
-                        output.accept(ModFoodItems.GREEN_ONION.get());
-                        output.accept(ModFoodItems.KIMCHI.get());
-                        output.accept(ModFoodItems.AGED_KIMCHI.get());
-                        output.accept(ModFoodItems.DOENJANG.get());
-                        output.accept(ModFoodItems.DOENJANG_BLOCK_ITEM.get());
-                        output.accept(ModFoodItems.KIMCHI_JEON.get());
-                        output.accept(ModFoodItems.BIBIMBAP.get());
-                        output.accept(ModFoodItems.CHICKEN_KALGUKSU.get());
-                        output.accept(ModFoodItems.TTEOKBOKKI.get());
-                        output.accept(ModFoodItems.JEYUK_BOKKEUM.get());
-                        output.accept(ModFoodItems.PORK_GUKBAP.get());
-                        output.accept(ModFoodItems.DOENJANG_JJIGAE.get());
-                        output.accept(ModFoodItems.SIKHYE.get());
-                        output.accept(ModFoodItems.MEAT_SSAM.get());
-                        output.accept(ModFoodItems.LETTUCE_GEOTJEORI.get());
-                        output.accept(ModFoodItems.KIMCHI_JJIGAE.get());
-                        output.accept(ModFoodItems.KIMCHI_FRIED_RICE.get());
+                        ModItems.ITEMS.getEntries().forEach(entry -> output.accept(entry.get()));
+                        ModFoodItems.ITEMS.getEntries().forEach(entry -> {
+                            var item = entry.get();
+                            if (item != ModFoodItems.VEGETABLE_KIMCHI.get()) {
+                                output.accept(item);
+                            }
+                        });
                     }).build()
     );
 

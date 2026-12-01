@@ -6,8 +6,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.DeferredHolder;
 
+import java.util.Collection;
 import java.util.function.Supplier;
 
 public class NeoForgeRegistrationProvider<T> implements RegistrationProvider<T> {
@@ -26,6 +26,11 @@ public class NeoForgeRegistrationProvider<T> implements RegistrationProvider<T> 
     @SuppressWarnings("unchecked")
     public <I extends T> Holder<I> registerHolder(String name, Supplier<I> supplier) {
         return (Holder<I>) register.register(name, supplier);
+    }
+
+    @Override
+    public Collection<? extends Supplier<? extends T>> getEntries() {
+        return register.getEntries();
     }
 
     public DeferredRegister<T> getRegister() {

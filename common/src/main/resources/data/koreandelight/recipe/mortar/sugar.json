@@ -1,0 +1,13 @@
+{
+  "type": "koreandelight:mortar",
+  "ingredient": {
+    "item": "minecraft:sugar_cane"
+  },
+  "input_count": 2,
+  "max_input": 16,
+  "strikes": 8,
+  "result": {
+    "id": "minecraft:sugar",
+    "count": 3
+  }
+}

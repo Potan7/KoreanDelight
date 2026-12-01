@@ -28,8 +28,8 @@ public class ModFoodProperties {
     // 김치: 표준 매콤함 (100% 확률)
     public static final FoodProperties KIMCHI_FOOD = spicyFood(6, 0.6f, 600, 0);
 
-    // 묵은지: 깊고 강한 매운맛
-    public static final FoodProperties AGED_KIMCHI_FOOD = spicyFood(8, 0.8f, 900, 1);
+    // 묵은지: 깊고 강한 매운맛 (완성된 김치 요리의 약 절반 수준)
+    public static final FoodProperties AGED_KIMCHI_FOOD = spicyFood(8, 0.8f, 2400, 1);
 
     // 고추
     public static final FoodProperties RED_PEPPER = spicyFood(2, 0.3f, 200, 2);

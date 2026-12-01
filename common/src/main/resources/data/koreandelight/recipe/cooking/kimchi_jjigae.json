@@ -5,7 +5,7 @@
   "recipe_book_tab": "meals",
   "ingredients": [
     {
-      "tag": "koreandelight:kimchi"
+      "item": "koreandelight:aged_kimchi"
     },
     {
       "tag": "c:foods/raw_pork"

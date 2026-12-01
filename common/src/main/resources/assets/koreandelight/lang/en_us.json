@@ -1,5 +1,5 @@
 {
-  "block.koreandelight.kimjang_basin.ratio": "Cabbage %1$s · Green Onion %2$s · Sugar %3$s · Fish Sauce %4$s · Pepper %5$s · Garlic %6$s (per 4 cabbage: 1 onion/sugar/sauce, 2+ pepper/garlic)",
+  "block.koreandelight.kimjang_basin.ratio": "Vegetable %1$s · Green Onion %2$s · Sugar %3$s · Fish Sauce %4$s · Pepper %5$s · Garlic %6$s (per 16 vegetable: 1 onion/sugar/sauce, 2+ pepper/garlic)",
   "block.koreandelight.kimjang_basin": "Kimjang Basin",
   "block.koreandelight.kimjang_basin.mix": "Use an empty hand to mix (%1$s/%2$s).",
   "block.koreandelight.kimjang_basin.finished": "Use an empty hand to collect the kimchi.",
@@ -33,6 +33,7 @@
   "item.koreandelight.soy_sauce_bottle": "Soy Sauce Bottle",
   "fluid_type.koreandelight.fish_sauce_fluid": "Fish Sauce",
   "item.koreandelight.fish_sauce_bottle": "Fish Sauce Bottle",
+  "fluid_type.koreandelight.sikhye_fluid": "Sikhye",
   "item.koreandelight.meju_block": "Raw Meju",
   "block.koreandelight.meju_block": "Raw Meju",
   "item.koreandelight.fermented_meju_block": "Fermented Meju",
@@ -64,5 +65,8 @@
   "item.koreandelight.kimchi_jjigae": "Kimchi Jjigae",
   "item.koreandelight.doenjang_jjigae": "Doenjang Jjigae",
   "item.koreandelight.kimchi_fried_rice": "Kimchi Fried Rice",
+  "item.koreandelight.vegetable_kimchi": "Vegetable Kimchi",
+  "item.koreandelight.vegetable_kimchi.named": "%s Kimchi",
+  "item.koreandelight.vegetable_kimchi.aged": "Aged %s Kimchi",
   "jei.koreandelight.info.meju_fermentation": "Place raw meju on the ground or hang it from a ceiling to let it ferment over time. Break fully fermented meju to obtain Fermented Meju."
 }

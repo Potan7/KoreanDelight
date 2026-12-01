@@ -2,13 +2,13 @@ package com.potan.koreandelight.recipe.jei;
 
 import com.potan.koreandelight.Koreandelight;
 import com.potan.koreandelight.block.ModBlocks;
-import com.potan.koreandelight.block.blockentity.KimjangBasinBlockEntity;
-import com.potan.koreandelight.block.blockentity.MortarBlockEntity;
-import net.minecraft.core.registries.BuiltInRegistries;
 import com.potan.koreandelight.item.ModFoodItems;
 import com.potan.koreandelight.item.ModItems;
+import com.potan.koreandelight.item.VegetableKimchiItem;
 import com.potan.koreandelight.recipe.FermentationRecipe;
+import com.potan.koreandelight.recipe.KimjangRecipe;
 import com.potan.koreandelight.recipe.ModRecipes;
+import com.potan.koreandelight.recipe.MortarRecipe;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.VanillaTypes;
@@ -19,12 +19,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import vectorwing.farmersdelight.common.crafting.CookingPotRecipe;
 import vectorwing.farmersdelight.common.registry.ModRecipeTypes;
 import vectorwing.farmersdelight.integration.jei.FDRecipeTypes;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 @JeiPlugin
@@ -43,49 +45,74 @@ public class ModJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        if (Minecraft.getInstance().level == null) {
+        var level = Minecraft.getInstance().level;
+        if (level == null) {
             return;
         }
+        var recipeManager = level.getRecipeManager();
 
-        List<FermentationRecipe> recipes = Minecraft.getInstance().level.getRecipeManager()
+        List<FermentationRecipe> fermentationRecipes = recipeManager
                 .getAllRecipesFor(ModRecipes.FERMENTATION_RECIPE_TYPE.get())
                 .stream()
-                .map(holder -> holder.value())
+                .map(RecipeHolder::value)
                 .toList();
+        registration.addRecipes(FermentationCategory.TYPE, fermentationRecipes);
 
-        registration.addRecipes(FermentationCategory.TYPE, recipes);
-
-        // Derive displayed ratios from the same processing logic used by the mortar.
-        List<MortarCategory.Recipe> mortarRecipes = BuiltInRegistries.ITEM.stream()
-                .map(item -> {
-                    ItemStack input = new ItemStack(item);
-                    ItemStack output = MortarBlockEntity.result(input);
-                    if (output.isEmpty()) {
-                        input = new ItemStack(item, 2);
-                        output = MortarBlockEntity.result(input);
-                    }
-                    return new MortarCategory.Recipe(input, output);
-                })
-                .filter(recipe -> !recipe.output().isEmpty())
+        List<MortarRecipe> mortarRecipes = recipeManager
+                .getAllRecipesFor(ModRecipes.MORTAR_RECIPE_TYPE.get())
+                .stream()
+                .map(RecipeHolder::value)
                 .toList();
         registration.addRecipes(MortarCategory.TYPE, mortarRecipes);
-        int batch = KimjangBasinBlockEntity.BATCH_SIZE;
-        int baseSeasoning = KimjangBasinBlockEntity.BASE_SEASONING_COUNT;
-        int seasoning = KimjangBasinBlockEntity.SEASONING_COUNT;
-        registration.addRecipes(KimjangCategory.TYPE, List.of(
-                new KimjangCategory.Recipe(
-                        Component.translatable("jei.koreandelight.kimjang.mix", KimjangBasinBlockEntity.MIXES),
-                        List.of(new ItemStack(ModFoodItems.KIMCHI_CABBAGE.get(), batch),
-                                new ItemStack(ModFoodItems.GREEN_ONION.get(), baseSeasoning),
-                                new ItemStack(Items.SUGAR, baseSeasoning),
-                                new ItemStack(ModItems.FISH_SAUCE_BOTTLE.get(), baseSeasoning),
-                                new ItemStack(ModItems.RED_PEPPER_POWDER.get(), seasoning),
-                                new ItemStack(ModItems.MINCED_GARLIC.get(), seasoning)),
-                        List.of(new ItemStack(ModFoodItems.KIMCHI.get(), batch)))));
+
+        List<KimjangRecipe> allKimjang = recipeManager
+                .getAllRecipesFor(ModRecipes.KIMJANG_RECIPE_TYPE.get())
+                .stream()
+                .map(RecipeHolder::value)
+                .toList();
+        List<KimjangRecipe> specificKimjang = allKimjang.stream()
+                .filter(recipe -> !recipe.isDynamicVegetableKimchi())
+                .toList();
+
+        List<KimjangCategory.Recipe> kimjangJeiRecipes = new ArrayList<>();
+        for (KimjangRecipe recipe : specificKimjang) {
+            kimjangJeiRecipes.add(new KimjangCategory.Recipe(
+                    Component.translatable("jei.koreandelight.kimjang.mix", recipe.getMixes()),
+                    buildKimjangInputs(expandStacks(recipe.getBase().ingredient(), recipe.getBase().count()), recipe),
+                    List.of(List.of(recipe.getResult()))
+            ));
+        }
+        for (KimjangRecipe recipe : allKimjang) {
+            if (!recipe.isDynamicVegetableKimchi()) {
+                continue;
+            }
+            List<ItemStack> baseInputs = new ArrayList<>();
+            List<ItemStack> dynamicOutputs = new ArrayList<>();
+            for (ItemStack sample : recipe.getBase().ingredient().getItems()) {
+                if (KimjangRecipe.isKimchiOutput(sample) || matchesSpecificKimjang(specificKimjang, sample)) {
+                    continue;
+                }
+                baseInputs.add(sample.copyWithCount(recipe.getBase().count()));
+                dynamicOutputs.add(VegetableKimchiItem.create(
+                        sample.getItem(),
+                        recipe.getResult().getCount(),
+                        1,
+                        recipe.getGarlic().secondsPerTier(),
+                        false
+                ));
+            }
+            if (!baseInputs.isEmpty()) {
+                kimjangJeiRecipes.add(new KimjangCategory.Recipe(
+                        Component.translatable("jei.koreandelight.kimjang.mix", recipe.getMixes()),
+                        buildKimjangInputs(baseInputs, recipe),
+                        List.of(dynamicOutputs)
+                ));
+            }
+        }
+        registration.addRecipes(KimjangCategory.TYPE, kimjangJeiRecipes);
 
         // Serving containers do not select the cooking recipe; show this variant in JEI only.
-        var level = Minecraft.getInstance().level;
-        List<RecipeHolder<CookingPotRecipe>> riceBowlRecipes = level.getRecipeManager()
+        List<RecipeHolder<CookingPotRecipe>> riceBowlRecipes = recipeManager
                 .getAllRecipesFor(ModRecipeTypes.COOKING.get()).stream()
                 .filter(holder -> holder.value().getResultItem(level.registryAccess())
                         .is(vectorwing.farmersdelight.common.registry.ModItems.COOKED_RICE.get()))
@@ -105,6 +132,32 @@ public class ModJeiPlugin implements IModPlugin {
                 VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.koreandelight.info.meju_fermentation")
         );
+    }
+
+    private static List<List<ItemStack>> buildKimjangInputs(List<ItemStack> baseStacks, KimjangRecipe recipe) {
+        return List.of(
+                baseStacks,
+                expandStacks(recipe.getGreenOnion().ingredient(), recipe.getGreenOnion().count()),
+                expandStacks(recipe.getSugar().ingredient(), recipe.getSugar().count()),
+                expandStacks(recipe.getFishSauce().ingredient(), recipe.getFishSauce().count()),
+                expandStacks(recipe.getPepper().ingredient(), recipe.getPepper().count()),
+                expandStacks(recipe.getGarlic().ingredient(), recipe.getGarlic().count())
+        );
+    }
+
+    private static List<ItemStack> expandStacks(Ingredient ingredient, int count) {
+        return Arrays.stream(ingredient.getItems())
+                .map(stack -> stack.copyWithCount(count))
+                .toList();
+    }
+
+    private static boolean matchesSpecificKimjang(List<KimjangRecipe> specific, ItemStack sample) {
+        for (KimjangRecipe recipe : specific) {
+            if (recipe.matchesBase(sample)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
