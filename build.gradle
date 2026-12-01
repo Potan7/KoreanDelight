@@ -7,6 +7,9 @@ subprojects {
     apply plugin: 'java'
     apply plugin: 'maven-publish'
 
+    version = rootProject.mod_version
+    group = rootProject.mod_group_id
+
     base {
         archivesName = "${rootProject.mod_id}-${project.name}-${rootProject.minecraft_version}"
     }
